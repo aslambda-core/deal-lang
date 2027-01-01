@@ -1,0 +1,134 @@
+name: Mirror branches and tags to GitFlic
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */2 * * *'
+
+permissions: {}
+
+concurrency:
+  group: deal-lang-gitflic
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    if: github.repository == 'aslambda-core/deal-lang' && github.ref == 'refs/heads/main' && github.event.repository.fork == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SOURCE: https://github.com/aslambda-core/deal-lang.git
+      DESTINATION: https://gitflic.ru/project/as_lambda/deal-lang.git
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_NOSYSTEM: '1'
+      GIT_CONFIG_GLOBAL: /dev/null
+      GIT_ALLOW_PROTOCOL: https
+    steps:
+      - name: Check every branch and tag before sending any updates
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          import subprocess
+
+          root = Path(os.environ["RUNNER_TEMP"])
+          store = root / "gitflic-store.git"
+          subprocess.run(["git", "init", "--bare", "--quiet", str(store)], check=True)
+
+          def git(*args):
+              return subprocess.check_output(["git", *args], cwd=store, text=True)
+
+          def snapshot(url, namespace):
+              prefix = "refs/" + namespace + "/"
+              git("-c", "http.followRedirects=false", "fetch", "--no-tags",
+                  "--no-recurse-submodules", url,
+                  "refs/heads/*:" + prefix + "heads/*",
+                  "refs/tags/*:" + prefix + "tags/*")
+              refs = {}
+              for line in git("for-each-ref", "--format=%(objectname) %(refname)", prefix).splitlines():
+                  oid, name = line.split(" ", 1)
+                  refs["refs/" + name[len(prefix):]] = oid
+              return refs
+
+          source = snapshot(os.environ["SOURCE"], "upstream")
+          mirror = snapshot(os.environ["DESTINATION"], "destination")
+          if "refs/heads/main" not in source:
+              raise SystemExit("Source main is missing. Nothing was sent.")
+
+          # Keep destination-only refs. Detect file/directory conflicts as well.
+          names = set(source) | set(mirror)
+          conflicts, updates = [], []
+          for name, new in sorted(source.items()):
+              old = mirror.get(name)
+              if old == new:
+                  continue
+              if any(ref.startswith(name + "/") or name.startswith(ref + "/") for ref in names):
+                  conflicts.append("Name collision: " + name)
+              elif old and name.startswith("refs/tags/"):
+                  conflicts.append("Tag already points elsewhere: " + name)
+              elif old:
+                  check = subprocess.run(["git", "merge-base", "--is-ancestor", old, new], cwd=store)
+                  if check.returncode == 1:
+                      conflicts.append("Branch is not a fast-forward: " + name)
+                  elif check.returncode:
+                      check.check_returncode()
+              updates.append(new + ":" + name)
+          if conflicts:
+              raise SystemExit("No updates sent.\n" + "\n".join(conflicts))
+          plan = "".join(item + "\n" for item in updates)
+          (root / "gitflic-updates").write_bytes(plan.encode("utf-8"))
+          print(f"Source refs: {len(source)}. Pending updates: {len(updates)}.")
+
+      - name: Send only new refs and fast-forward updates
+        shell: bash
+        env:
+          GIT_ALLOW_PROTOCOL: ssh
+          PUSH_URL: git@gitflic.ru:as_lambda/deal-lang.git
+          GITFLIC_DEPLOY_KEY: ${{ secrets.GITFLIC_DEPLOY_KEY }}
+        run: |
+          set +x
+          set -euo pipefail
+          if [[ -z "${GITFLIC_DEPLOY_KEY:-}" ]]; then
+            echo "::error::Set the GITFLIC_DEPLOY_KEY repository secret before synchronization."
+            exit 1
+          fi
+          private_key=$GITFLIC_DEPLOY_KEY
+          unset GITFLIC_DEPLOY_KEY
+          mapfile -t updates < "$RUNNER_TEMP/gitflic-updates"
+          if (( ${#updates[@]} == 0 )); then
+            echo "All source refs already match."
+            exit 0
+          fi
+          umask 077
+          key=$(mktemp "$RUNNER_TEMP/gitflic-key.XXXXXX")
+          trap 'rm -f -- "$key"' EXIT
+          printf '%s\n' "${private_key//$'\r'/}" > "$key"
+          unset private_key
+          host_file="$RUNNER_TEMP/gitflic-known-hosts"
+          printf '%s\n' 'gitflic.ru ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCYadzx/Pyje3UxJamIEpYlHP5PGfhg9Sb1zfR1QOnBPlzvi7tttV2uGNqnjrMLka72SBKTSUo8bGNQMnLX+3lFsKXvBMsl8OXXg02209U/tU/0EbwgjrwY5Sqitq+2xRX7jpJ53Dw9Iap6qBS+ZqPVnVwth/+KUSiGHY3jlaZxEidEV5zO2Ix4SYHnRYHyncJA1DCVPQ9Q4V6EAZqgSKPQ/uhEU76KwTkqg0pfJO33h08iKKvzxkddqXN7ek2YQ1ljC04BDTg3ouNr2tbMhdnCS0RSSpIdR81JdDndbQIhfOEsck8njTDKLhHSoiKG19ijZUn3BxMKDoU8bi/8P1Yy8Po43uBLancmCSdUz8BL/ee+f+Q3KRv2+jySCA1FEfetBgJRv+wqwE8634GDuysXIQMlIcZsg3BQkE60JAkV7ejKV1JuxeBRhKbSl1CXMDtn1z0FG7I9q4odknTb4PacejjpyEiajDuMBm3L0uH8IRW/QGcZdY3aISROlCvPjdtzKd2tlPuBZBjxUng0j2TqVz/unUXpbIcmu9WYG/7atFQzWloQDUh1LmTbXSuPKtaVArNiFdcBLUi4pbGyK7DLQwGweKJqUtVRKl8e/ai9vluwd86ACWbB9l1eahVEt3uTozThQlc64CAwPdK8vlz1an2i5ekskTFvG9mh2d2yQw==' > "$host_file"
+          export GIT_SSH_COMMAND="ssh -F /dev/null -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -o BatchMode=yes -o IdentityAgent=none -o GlobalKnownHostsFile=/dev/null -o UserKnownHostsFile=\"$host_file\" -i \"$key\""
+          git -C "$RUNNER_TEMP/gitflic-store.git" push --porcelain --no-follow-tags \
+            --recurse-submodules=no "$PUSH_URL" "${updates[@]}"
+
+      - name: Compare published branches and tag objects against current GitHub refs
+        shell: python
+        run: |
+          import os
+          import subprocess
+
+          def public_refs(url):
+              lines = subprocess.check_output(
+                  ["git", "-c", "http.followRedirects=false", "ls-remote", "--refs",
+                   "--heads", "--tags", url], text=True)
+              return {name: oid for oid, name in (line.split("\t") for line in lines.splitlines())}
+
+          source = public_refs(os.environ["SOURCE"])
+          mirror = public_refs(os.environ["DESTINATION"])
+          if "refs/heads/main" not in source:
+              raise SystemExit("Source main is missing during verification.")
+          mismatch = sorted(name for name, oid in source.items() if mirror.get(name) != oid)
+          if mismatch:
+              raise SystemExit("Missing or different refs after synchronization:\n" + "\n".join(mismatch))
+          print(f"Verified {len(source)} source refs. Preserved {len(mirror.keys() - source.keys())} extra refs.")
