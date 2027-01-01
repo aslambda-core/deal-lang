@@ -3,332 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>版本发布与变更日志 — DEAL</title>
-<meta name="description" content="DEAL: a contract-first programming language for AI-authored code — canonical AST, printed projections, machine-judged witnesses.">
+<title>版本历史 — DEAL</title>
+<meta name="description" content="DEAL 编译器和虚拟机的各版本压缩包及 SHA-256 校验值。">
 <link rel="stylesheet" href="../stil.css">
 </head>
 <body>
-<nav class="de-shapka"><a href="../index.html" class="de-logotip">DEAL</a><a href="../index.html">首页</a><a href="../docs.html">语法</a><a href="../benchmark.html">基准测试</a><a href="../download.html">下载</a><a href="../releases.html">发布</a><span class="de-yazyki"><a href="../index.html" class="">RU</a><a href="../en/index.html" class="">EN</a><a href="index.html" class="de-aktivnyy">CN</a></span></nav><main class="de-list">
-<h1>版本发布与变更日志</h1>
-<p>每个版本都是 GitHub Releases 上的编译器+VM 压缩包，附带 sha256。
-历史同时记录在编译器编年史中（append-only，哈希链）——本页用文字复述。</p>
-
-
-
-
-
-<h2>v0.10.1 — 2026-11-28 — CI зелёный，гейт 4 натива</h2>
-<ul>
-<li><strong>CI починен —— красный с v0.9.0</strong>（«CI прогонит» было
-верой，не меркой）：натив-сборка писала deal.c в несуществующую папку
-（ubuntu/macos），cp1252-stdout ронял кириллицу сводки（windows）；обе мины
-невидимы на Windows-хосте без cc —— теперь <strong>натив-гейт «ВМ == C»
-меряется систематически</strong> на ubuntu+macos（cc）；</li>
-<li><strong>гейт 4 «присвоение до чтения»</strong>：чтение локала до
-присваивания на любом пути → сделка не поддержана（в ВМ —— отказ
-«нет_имени»，натив молчал бы от 0.0；дыру делили обе реализации —— найдена
-сравнением черновиков）；расхождение ловится до эмиссии；</li>
-<li>раунд 12 QWEN：「×657 снят」—— натив = паритет с Rust（принято）；
-реестр хешей между v0.9.0 и v0.10.0 не дрогнул ни разу；</li>
-<li>дым 10/10，проба v0101 24/24，регрессии двенадцати партий.</li>
-</ul>
+<nav class="de-shapka"><a href="index.html" class="de-logotip">DEAL</a><a href="index.html">首页</a><a href="docs.html">语法</a><a href="benchmark.html">基准测试</a><a href="download.html">下载</a><a href="releases.html">发布</a><span class="de-yazyki"><a href="../releases.html" hreflang="ru">RU</a><a href="../en/releases.html" hreflang="en">EN</a><a href="releases.html" hreflang="zh-Hans" class="de-aktivnyy" aria-current="page">CN</a></span></nav><main class="de-list">
+<h1>版本历史</h1>
+<p>DEAL 编译器和虚拟机的各版本压缩包及 SHA-256 校验值。 <a href="https://github.com/aslambda-core/deal-lang/blob/main/README.paketa.md">技术说明（俄文）</a></p>
+<h2>v0.10.1 — 2026-11-28 — 构建与 C 代码生成</h2>
+<p>修复了自 v0.9.0 起的持续集成故障。Ubuntu 和 macOS 构建会创建输出目录，Windows 日志支持西里尔字母。若某条执行路径可能在赋值前读取变量，生成器会拒绝该程序。在 Ubuntu 和 macOS 上比较 C 与虚拟机的结果。两组测试分别通过 10/10 和 24/24。</p>
 <p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.10.1/deal-lang-v0.10.1.zip">deal-lang-v0.10.1.zip</a>（约 141 KB）</p>
 <p style="color:#87929b;font-size:13px">sha256: <code>c02d59e360739b3f282253b836f7d658ec0397bb56d708cbe01177917851e4a9</code></p>
-
-<h2>v0.10.0 — 2026-11-28 — мемо，канон-дыры，натив-прототип</h2>
-<ul>
-<li><strong>мемоизация чистых сделок</strong>（deal/memo.py）—— доказанная
-чистота（транзитивное замыкание без полки и «времени»）открывает
-оптимизацию，недоступную Rust：вердикт = f(AST, аргументы)；
-<strong>топливо-нейтрально</strong>：попадание списывает полную стоимость
-поддерева —— счёт и вердикт «топливо» не меняются（fib(30)：шаги равны
-байт-в-байт，стена 25.6 с → 5.3 мс，×4837）；рубильник
-<code>DEAL_MEMO=0</code>；</li>
-<li>канон-дыры закрыты（прецедент «топлива»）：-0.0 → 0.0 в сериализации
-（один вид —— один хеш）；дубли ключей JSON —— честный отказ
-«канон_нарушен»；</li>
-<li>инлайн «+»/«-» в кодогене；</li>
-<li><strong>натив-прототип C-эмиссией</strong>（deal/kodogen_c.py）——
-черновик QWEN + наши гейты：рекурсивный цикл зову и «до» &gt; 2^53 не
-поддержаны；гейт «ВМ == C» —— differ/гейт_нативом.py，без cc —— честный
-пропуск，CI прогоняет；i64 —— план；KANON_CHISLA.md —— спецификация
-канона числа；натив —— ступень 4 ЭМИТТЕРА（уведомление на доске）；</li>
-<li>试 28/28；回归 одиннадцати партий.</li>
-</ul>
+<h2>v0.10.0 — 2026-11-28 — 记忆化与数值运算</h2>
+<p>虚拟机复用纯函数的结果，仍按原步数计算。可用 <code>DEAL_MEMO=0</code> 关闭。序列化会把 -0.0 转换为 0.0，并拒绝重复的 JSON 键。实验性 C 代码生成器支持无递归的数值计算，循环上限必须为不超过 2⁵³ 的常量。测试通过 28/28。</p>
 <p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.10.0/deal-lang-v0.10.0.zip">deal-lang-v0.10.0.zip</a>（约 104 KB）</p>
 <p style="color:#87929b;font-size:13px">sha256: <code>a7df312d116d619b6adae10fff189f080a3ec7caa1d95ebb539ac91d5c3af580</code></p>
-
-<h2>v0.9.0 — 2026-11-27 — единый канон топлива</h2>
-<ul>
-<li>раунд 10：заявление подтверждено живым пакетом до фикса —— fib(28)：
-AST 317811，байткод ОТКАЗ «топливо」，кодоген 317811；вердикт зависел от
-рубильника пути исполнения；</li>
-<li><strong>канон шага = один исполненный оператор тела DEAL</strong> ——
-единый во всех трёх путях：байткод несёт маркер «ШАГ» перед каждым
-оператором（внутри тела цикла —— на каждой итерации），исполнитель считает
-только маркеры；кодоген —— шаг на каждый оператор（старый «раз на виток»
-снят）；выражения шагов не едят —— как в AST；</li>
-<li>после：fib(28) и цикл —— одинаковый вердикт во всех трёх путях；
-убегающий цикл —— «топливо» во всех трёх（канон жив）；дифференциал 318/0
-в каждом из трёх режимов；</li>
-<li>названные канон-дыры（без правки；часть —— смена канона，слово
-владельца）：-0.0 в сериализации，дубли ключей JSON，канон числа
-VM↔натив（корпус ограничен 2^53）；</li>
-<li>试 19/19；回归 десяти партий（батарея уплощена）.</li>
-</ul>
+<h2>v0.9.0 — 2026-11-27 — 步数统计</h2>
+<p>语法树解释器、字节码引擎和生成的 Python 代码都按每条执行的语句计一步。三种模式下 fib(28) 均返回 317811。测试通过 19/19。</p>
 <p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.9.0/deal-lang-v0.9.0.zip">deal-lang-v0.9.0.zip</a>（约 100 KB）</p>
 <p style="color:#87929b;font-size:13px">sha256: <code>188c055ae89d0a2a28c6914c08e0dbab6d86c7b9903090dfc578ce3aae5315c9</code></p>
-
-<h2>v0.8.0 — 2026-11-27 — кроссплатформенность и воспроизводимость</h2>
-<ul>
-<li>раунд 9 аудита（Linux）независимо подтвердил sha256，детерминизм
-корпуса，паритет 318/0 и покрытие —— и нашёл блокирующий баг；</li>
-<li><strong>P0</strong>：letopis.py —— import msvcrt ловился только
-OSError，на Linux/macOS компилятор падал на стадии 6 на любом файле；две
-ветки байт-замка msvcrt/fcntl，тот же байт 0 сторожа（нюанс ожидания
-назван）；«чистый Python» снова честный —— три ОС；</li>
-<li>воспроизводимость режима：<code>DEAL_REZHIM=аст|байткод|кодоген</code>
-и <code>--режим</code> в CLI；дифференциал 318/0 прогнан в каждом из трёх
-путей；</li>
-<li><strong>skorost/bench.py в пакете</strong>：машина и режим в выводе，
-результаты DEAL и питона сверяются до замера；внешний замер AST ×50–97
-против сайта ×8–19 названо честно —— инструмент воспроизведения
-опубликован；</li>
-<li>deal.js в корне пакета —— дифференциал самодостаточен（python3 +
-node）；</li>
-<li>CI на три ОС：сборка，дифференциал 318/0，строгое покрытие，дым
-бенча；</li>
-<li>试 24/24；回归 девяти партий 147/147。</li>
-</ul>
+<h2>v0.8.0 — 2026-11-27 — 跨平台支持</h2>
+<p>使用 msvcrt 或 fcntl 锁定日志。通过 <code>DEAL_REZHIM</code> 或 <code>--режим</code> 选择执行模式。新增 deal.js 和 skorost/bench.py。持续集成覆盖三个操作系统。测试通过 24/24 和 147/147。</p>
 <p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.8.0/deal-lang-v0.8.0.zip">deal-lang-v0.8.0.zip</a>（约 100 KB）</p>
 <p style="color:#87929b;font-size:13px">sha256: <code>6b685ba6e0a1491f06659d5b9b920cc8d8dd80dce3f0a7c3eab19d9ff8e04549</code></p>
-
-<h2>v0.7.0 — 2026-11-27 — дифференциальный корпус deal.js ↔ питон</h2>
-<ul>
-<li><strong>differ/</strong>（№14）—— публичная регресс-сетка：korpus.json
-（318 кейсов / 46 сделок，детерминированный генератор —— перегенерация
-байт-в-байт），два прогона（питон-ВМ и Node с deal.js）и сверка；вердикт：
-<strong>318/318 кейсов，расхождений 0</strong>—— любой с python3 и node
-проверяет паритет веб-интерпретатора сам；</li>
-<li>канон-отказы сверяются поимённо（18 отказ-кейсов）；причина словами не
-сверяется —— хост-формулировки（названо）；подделка вердикта ловится
-поимённо；</li>
-<li>дифференциал поймал реальные расхождения —— deal.js вылечен до канона
-пилота：「округлено」（бинарная мина 1.005 → 1.0 против 1.01 —— строковый
-канон），「%」（усечение против floor-mod），булевы в арифметике и порядке
-（True+True=2，False&lt;1），「поставить」за краем，опечатка
-DealOtxaz_prototype；</li>
-<li>сверка работает в обе стороны：неверный «+»-фикс сам попался корпусом
-и был откачен по факту；</li>
-<li>границы названы：полка/время/глубина/топливо，хеш от дробного，булевы
-в строковых примитивниках，числоподобные ключи；</li>
-<li>试 17/17；回归 восьми партий 130/130。</li>
-</ul>
+<h2>v0.7.0 — 2026-11-27 — 比较 Python 与 JavaScript</h2>
+<p>differ/ 包含 46 个函数的 318 个用例，其中 18 个预期返回错误。修复舍入、取模和类型处理后，全部结果一致。</p>
 <p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.7.0/deal-lang-v0.7.0.zip">deal-lang-v0.7.0.zip</a>（约 95 KB）</p>
 <p style="color:#87929b;font-size:13px">sha256: <code>deefb4f862ca6770dd77365df601ae1cd840bc04c71890319efc553bb1be4d96</code></p>
-
-<h2>v0.6.0 — 2026-11-27 — стандартная библиотека компонентов</h2>
-<ul>
-<li><strong>std/</strong>（№12）—— 4 файла，9 сделок，все ЧИСТЫЕ（без полки и
-«времени» → кешируются，сборка проекта пропускает по хешам）：числа（нод ——
-Евклид，нок，среднее，ограничить，делить-или），деньги（скидка，доля），
-строки（перевернуть，палиндром），списки（перевернуть-список）；края
-ограждены требует-ами；</li>
-<li><strong>версионирование std —— минимум без нового механизма</strong>：
-версия std = версия пакета，релиз фиксирует хеши байт-в-байт，ввоз по хешу
-приносит ровно тот договор；</li>
-<li>граница канона названа：склейка зовётся тремя аргументами（второй ВМ
-игнорирует）；</li>
-<li>dogfood покрытия окупился：мина трассировщика —— канал «≥1 виток»
-терялся при выходе «верни» из тела цикла；ловушка CLI —— строгость без
---покрытия молча компилировала（теперь отказ словами）；</li>
-<li>покрытие std：строки/списки/деньги —— 100% строго；числа —— 91%：совет
-называет канал «0 витков» нода，мёртвый по построению；</li>
-<li>试 18/18；回归 семи партий 112/112。</li>
-</ul>
+<h2>v0.6.0 — 2026-11-27 — 标准库</h2>
+<p>std/ 中的四个文件分别处理数值、金额、字符串和列表。标准库版本与软件包一致。修复循环内部返回时的覆盖率统计。测试通过 18/18。</p>
 <p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.6.0/deal-lang-v0.6.0.zip">deal-lang-v0.6.0.zip</a>（约 83 KB）</p>
 <p style="color:#87929b;font-size:13px">sha256: <code>2f4a15487bdad5cbf50f07908b4f4e6e4e50d77dd12fcd5763d5abb4363cd805</code></p>
-
-<h2>v0.5.0 — 2026-11-27 — канон-честное покрытие ветвей/циклов</h2>
-<ul>
-<li><strong>--покрытие</strong>（deal/pokrytie.py，№11）—— канон-честная
-метрика：каждое «если» несёт пару каналов «то»/«иначе»，каждый
-«для-каждого-до» —— пару «0 витков»/«≥1 виток»；вложенные узлы —— по своим
-путям；свод словами，непокрытые названы поимённо；</li>
-<li><strong>совет，а не отказ</strong>：отчёт с кодом 0，компилятор не
-краснеет；строгость —— режимом <code>--покрытие-отказ</code>（порог по
-умолчанию 100%）и <code>--покрытие-порог N</code>；</li>
-<li>трассировщик —— зеркало исполнителя тела：операции，порядок и топливо
-те же，отличается только запись попаданий；выражения —— штатный ВМ
-（дифференциал 300/300）；ввозы по хешу резолвятся，фиксатуры применяются；</li>
-<li>отказ кейса —— тоже след：ветви до отказа считаны；</li>
-<li>границы честно：「время」—— снимок одного прогона；полноту по всем
-путям не доказываем —— мерим ровно канон-узлы на кейсах сделки；</li>
-<li>试 13/13；回归 16/16、21/21、13/13、9/9、28/28、12/12。</li>
-</ul>
+<h2>v0.5.0 — 2026-11-27 — 覆盖率</h2>
+<p><code>--покрытие</code> 统计条件的两个分支以及循环执行零次和至少一次的情况。严格模式使用 <code>--покрытие-отказ</code> 和 <code>--покрытие-порог N</code>。测试通过 13/13。</p>
 <p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.5.0/deal-lang-v0.5.0.zip">deal-lang-v0.5.0.zip</a>（约 82 KB）</p>
 <p style="color:#87929b;font-size:13px">sha256: <code>d1b70b398243c5a94cd09a6587ea90abc257d4d233f713bd3a45e1f0156959f1</code></p>
-
-<h2>v0.4.2 — 2026-11-27 — 沿缝拆分</h2>
-<ul>
-<li><strong>沿缝拆分</strong>（deal/prevrashenie_raskol.py，第 3 阶段）——
-四个项目级转换中的最后一个：交易在第 N 条语句之后被切成头（缝之前的块 +
-<code>返回</code> 活变量的字典，输出「字典」）和尾（带全部输入的头调用 +
-经 <code>字段-或</code> 解包 + 缝之后的块；见证不动）；字典用原语构建 ——
-正典未变；</li>
-<li><strong>活变量</strong> = 缝前赋值 ∩ 缝后读取（正文、「给出」、用例
-性质）；死数据不过缝；无活变量的缝被拒「什么都不携带」；</li>
-<li><strong>见证蒸馏</strong>是机械的：缝之前的块在 VM 中对每个用例执行 ——
-完成 → 头用例期待活值字典；拒绝（缝前的「停」是合法的）→ 同样的拒绝经
-调用传播；性质用例不蒸馏 —— 留给尾；</li>
-<li>裁决在台架上运行：尾必须以同名同用例保持绿（「两笔交易相加等价」以
-见证为证据库），头在蒸馏出的用例上保持绿；哈希级联补上头的导入；</li>
-<li>设计拒绝用词表达：缝切断了「返回」；缝越界；头名被交易/导入/原语占用
-（调用首先解析为原语）；活变量并非在所有路径上存在 —— 蒸馏拒绝点名并带
-用例编号；</li>
-<li>ast.py 矿修复：本地交易与导入的冲突曾抛 NameError —— 现在是诚实的
-契约破坏拒绝；</li>
-<li>试 16/16；回归 21/21、13/13、9/9、28/28、12/12。</li>
-</ul>
+<h2>v0.4.2 — 2026-11-27 — 拆分函数</h2>
+<p><code>расколоть-по-шву</code> 将函数前半部分提取为独立函数，以字典形式返回后续所需的变量。原有用例用于检查组合后的结果。测试通过 16/16。</p>
 <p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.4.2/deal-lang-v0.4.2.zip">deal-lang-v0.4.2.zip</a>（约 81 KB）</p>
 <p style="color:#87929b;font-size:13px">sha256: <code>285c33d1cb560d2cbb913bd06f87708c34b57199b5d2919423fc24046f7f5199</code></p>
-
-<h2>v0.4.1 — 2026-11-27 — 项目级转换</h2>
-<ul>
-<li><strong>重命名并迁移调用者</strong>：定义、所有文件中的所有调用以及导入契约；
-声明哈希的级联是<b>拓扑的</b>——修补导入会改变文件本身，其哈希在自己的导入之后固定；</li>
-<li><strong>合并交易</strong>：规范的联结（“一个只调用另一个”）在全项目裁决；
-被合并的主体被替换，被合并的交易诚实地消失；</li>
-<li><strong>复制组件带变体</strong>：带名称后缀的副本，导入名称不受影响；</li>
-<li>项目级裁决在<b>台架</b>上进行（整个文件夹放入 .prev.tmp，未来树完整）；
-不变差带“移栽”：重命名的在新名下必须为绿，被合并的诚实消失；</li>
-<li>600 行规范：编年史 → letopis.py（自己的 LetopisBeda），项目转换 →
-prevrashenie_proekt.py；沿缝拆分——下一阶段；</li>
-<li>探针 13/13；回归 21/21、9/9、28/28、12/12。</li>
-</ul>
+<h2>v0.4.1 — 2026-11-27 — 项目级变换</h2>
+<p>支持重命名函数并更新调用、合并两个函数或复制组件。编译器在项目副本上测试变更。测试通过 13/13。</p>
 <p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.4.1/deal-lang-0.4.1.zip">deal-lang-0.4.1.zip</a>（约 81 KB）</p>
 <p style="color:#87929b;font-size:13px">sha256: <code>e4597544165281cfccf70edd32eda80f2846cfe1aa51ecfe1e959320509910eb</code></p>
-
-<h2>v0.4.0 — 2026-11-27 — 转换协议：AI 提议，编译器裁决</h2>
-<ul>
-<li><code>--превратить zapros.json</code>：来自封闭集合的转换
-<code>{файл, превращение, данные}</code> —— 原子式：要么整体接受（编年史 +
-注册表），要么以文字拒绝，文件不受影响；</li>
-<li>8 个规范无歧义的转换：ввести-сделку · заменить-тело ·
-добавить-кейс-свидетель · убрать-кейс · сузить-требует · расширить-даёт ·
-добавить-отказ · заменить-зов；</li>
-<li>裁决管线：形态 → “前”运行（不写编年史）→ 内存中应用 → “后”运行 →
-不变差（全部为绿，原先为绿的没有一个变红）→ 原子 <code>os.replace</code> →
-一条编年史记录（hesh_до/hesh_после，哨兵锁之下）；</li>
-<li>收紧/放宽携带增量：и(旧, 增量) —— “更强”按构造成立；空字段上直接落位；</li>
-<li>替换调用中的旧调用——仅逐字节按规范（没有 «оп» 的节点——拒绝）；</li>
-<li>未实现的，诚实命名：项目级（重命名并迁移调用者 · 沿缝拆分 · 合并交易 ·
-复制组件）——下一阶段，在 <code>--собрать-проекта</code> 之上；标记隔离 ·
-引入类型——标记形态不在试点规范中；提入原语集——规范变更；</li>
-<li>探针 21/21；回归 28/28、9/9、12/12。</li>
-</ul>
+<h2>v0.4.0 — 2026-11-27 — 语法树变换</h2>
+<p><code>--превратить zapros.json</code> 支持八种操作。编译器会在替换文件前检查新旧两个版本。测试通过 21/21。</p>
 <p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.4.0/deal-lang-0.4.0.zip">deal-lang-0.4.0.zip</a>（约 73 KB）</p>
 <p style="color:#87929b;font-size:13px">sha256: <code>08e22ebcf225aac410da508b1023a8465ce91837286e9222b89ed2e0ca676668</code></p>
-
 <h2>v0.3.0 — 2026-11-21 — 项目构建</h2>
-<ul>
-<li><code>--собрать-проект</code>：构建顺序从 AST 推导（导入；路径环以文字拒绝）；
-没有持久的旁路图文件；</li>
-<li>诚实的跳过规则：仅当自身哈希在注册表中为绿、且所有传递导入的哈希都与
-声明一致时才跳过——否则变更的导入会把调用解析到陈旧代码（已修复外部规格的漏洞）；</li>
-<li>对重编译文件，导入校验始终进行，逐字节；</li>
-<li>失败级联以文字表述（“基础文件 X 未构建——先修 X”）；独立文件继续构建——
-一次通过收集全部拒绝；</li>
-<li>死导入提示：重命名文件按哈希被识别——拒绝点名新邻居；</li>
-<li>注册表与编年史的写入在哨兵锁之下（哨兵文件第 0 字节，verify 在锁内）：
-6 个并行构建的竞态不破坏链；</li>
-<li>无关联文件之间的名称冲突不是拒绝（规范没有全局命名空间）；</li>
-<li>探针 9/9 + 回归 28/28、12/12。</li>
-</ul>
+<p><code>--собрать-проект</code> 按依赖关系排列文件并检查导入文件的哈希值。部分文件出错时，独立组件仍可继续构建。测试通过 9/9。</p>
 <p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.3.0/deal-lang-0.3.0.zip">deal-lang-0.3.0.zip</a>（约 67 KB）</p>
 <p style="color:#87929b;font-size:13px">sha256: <code>749d1bdb1eb311b3a1a50a99be02c774f1195167b2284e3136a418d9f94563cd</code></p>
-
-<h2>v0.2.1 — 2026-11-21 — 第六轮审计：带校验的缓存、完整性、诚实的边界</h2>
-<ul>
-<li>缓存经过认证：记录以实例的 HMAC-SHA256 密钥签名（在缓存目录之外）——
-来自共享 CI 缓存的陌生记录与不存在无异；</li>
-<li>缓存命中被选择性重执行（<code>--kesh-proba N</code>，默认 16 选 1）：
-实时计算与记录逐字节比对——用偷来的密钥伪造、损坏与不确定性都会被抓到，
-记录被清除，判定重新计算，背叛以文字写入注册表；</li>
-<li>缓存键携带整个执行路径的哈希——包内每个 .py（bajtkod.py——默认执行器——
-现已覆盖）：任何模块的改动都自动使缓存失效；</li>
-<li>纯度 = 确定性：调用“时间”的交易永不入缓存；</li>
-<li>编年史在每次编译时被验证：每条记录的哈希、与前一条的链接以及头部锚点——
-尾部截断和自洽的拼接尾巴都会被抓到，拒绝以文字表述；</li>
-<li>边界探测接收全部输入：非数值输入取自交易自身的用例（此前 requires 中的
-字符串会让探测崩溃——合法交易无法编译）；</li>
-<li>缓存记录的 tmp 唯一（双写者竞态）；柜子交易排除出 <code>--parall</code>
-进程池（固定件不再交错）；</li>
-<li>发布版用 git archive 从标签构建——资产与仓库树逐字节相等；</li>
-<li>探针 v0.2.1：28/28 通过，回归 8/8 × 三种模式。</li>
-</ul>
+<h2>v0.2.1 — 2026-11-21 — 缓存校验</h2>
+<p>缓存条目采用 HMAC-SHA256。默认每命中 16 次缓存抽查一次，重新计算结果。编译器还会对照本地检查点验证日志。测试通过 28/28。</p>
 <p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.2.1/deal-lang-0.2.1.zip">deal-lang-0.2.1.zip</a>（约 61 KB）</p>
 <p style="color:#87929b;font-size:13px">sha256: <code>e9109090e138c70a805b4203a3c907202111a99921b1494589dd7748accc20a8</code></p>
-
-<h2>v0.2.0 — 2026-11-21 — 见证判定缓存与并行见证</h2>
-<ul>
-<li>见证判定缓存 <code>.deal_kesh/</code>：未变交易的重编译提速 ×70
-（重型组件 7.23 秒 → 0.10 秒）；传递调用触及柜子的交易永不入缓存；
-缓存键携带 VM 哈希——语义变更自动失效；</li>
-<li><code>--parall</code>：交易见证在进程池中运行（绕过 GIL，崩溃隔离）；</li>
-<li>边界探测修复：每次探测重置燃料（判定不再依赖运行顺序）；</li>
-<li>Python 3.14 修复：deal/ 目录不再遮蔽标准库 <code>ast</code>；</li>
-<li><code>--bez-kesh</code> —— 绕过缓存的完整运行。</li>
-</ul>
+<h2>v0.2.0 — 2026-11-21 — 增量构建</h2>
+<p>新增用例结果缓存和 <code>--parall</code> 并行执行选项。使用 <code>--bez-kesh</code> 可重新执行全部检查。测试通过 12/12。</p>
 <p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.2.0/deal-lang-0.2.0.zip">deal-lang-0.2.0.zip</a>（≈55 KB）</p>
-<p style="color:#87929b;font-size:13px">资产已用 git archive 从 v0.2.0 标签重建——与仓库树逐字节相等（原始 zip 中两个组件带了 CRLF）；内容相同。<br>
+<p style="color:#87929b;font-size:13px">已通过 git archive 从标签重新生成压缩包，修正两个文件的行尾符。<br>
 sha256: <code>c205a7ab6a8eb1f22d0eac7d128e391e20bc41473cd2c69a284971290414e391</code></p>
-
-<h2>v0.1.3 — 2026-11-20 — 第三轮审计：组合与完整性</h2>
-<ul>
-<li>菱形导入：环按路径判定，导入按哈希去重；导入带入被导入文件的完整环境
-（传递调用存活）；</li>
-<li>rounded：带精度余量的 Decimal 上下文（超大数值 → 规范拒绝）；</li>
-<li>int↔float 精确比较（精度损失不再隐藏）；</li>
-<li>代码生成中的燃料（1e9 → 约 2 秒内规范拒绝）；柜子写入 tmp 文件唯一；</li>
-<li>相同哈希的重编译是轻量注册表条目；</li>
-<li>编年史哈希链（“不可缩短”变得可检验）；</li>
-<li>严格 “*” 运算；递归深度可配置；修正拼写；</li>
-<li>后端差分探针：300/300，零分歧。</li>
-</ul>
+<h2>v0.1.3 — 2026-11-20 — 依赖关系与精度</h2>
+<p>修复共享依赖、整数与浮点数比较及 Decimal 大数处理。日志条目通过哈希值相连。两种执行模式在 300 个表达式上的结果一致。</p>
 <p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.1.3/deal-lang-0.1.3.zip">deal-lang-0.1.3.zip</a>（≈48 KB）</p>
 <p style="color:#87929b;font-size:13px">sha256: <code>24865998d86e8d14b3f205af58c3a697f9f71d991888cc6b4890e3c2e10e4017</code></p>
-
-<h2>v0.1.2 — 2026-11-20 — 第二轮审计：金钱、类型、沙箱</h2>
-<ul>
-<li>可变字面量被复制（状态不再在调用间泄漏）；</li>
-<li>rounded —— 从字符串形式构造 Decimal（1.005 → 1.01，向上取半）；</li>
-<li>见证比较：整数精确（1e17+5 ≠ 1e17），浮点数——1e-9 容差；</li>
-<li>每个用例都判定输入类型；规范拒绝 “燃料”（10 000 000 步）；</li>
-<li>拒绝原因进入见证报告；编译器拒绝写入注册表；</li>
-<li>禁止 NaN/Infinity；代码生成：代码注入已关闭（CWE-94）。</li>
-</ul>
+<h2>v0.1.2 — 2026-11-20 — 舍入与类型</h2>
+<p>Decimal 使用 ROUND_HALF_UP 将 1.005 舍入到 1.01。新增输入类型检查和一千万步的执行上限。禁止 NaN 和 Infinity。</p>
 <p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.1.2/deal-lang-0.1.2.zip">deal-lang-0.1.2.zip</a>（≈45 KB）</p>
 <p style="color:#87929b;font-size:13px">sha256: <code>ee156003bcfbe393b4cae1b2206011718636f09e5419af0c736659dd5fb12aac</code></p>
-
-<h2>v0.1.1 — 2026-11-20 — 第一轮审计：边界与诚实</h2>
-<ul>
-<li>柜子夹具入包（8/8 组件真正全绿）；</li>
-<li>柜子沙箱边界关闭（../polka* 不再逃逸）；</li>
-<li>CLI：拒绝以 JSON 文字呈现 {阶段，元凶，原因，修什么}；</li>
-<li>第 2–3 阶段判定它们所承诺的内容；网站示例与组件一致。</li>
-</ul>
+<h2>v0.1.1 — 2026-11-20 — 状态存储</h2>
+<p>新增测试状态文件，限制对上级目录的访问。命令行使用 JSON 输出诊断信息。八个组件均通过检查。</p>
 <p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.1.1/deal-lang-0.1.1.zip">deal-lang-0.1.1.zip</a>（≈46 KB）</p>
 <p style="color:#87929b;font-size:13px">sha256: <code>50f8bd9766227e329374bdcc4407da78980a25207fa5e3ca848fb97a6af73dbe</code></p>
-
 <h2>v0.1.0 — 2026-11-20 — 首个公开版本</h2>
-<ul>
-<li>编译器：交易的 8 个阶段（基元 · 完整性 · 可满足性 · 见证 · 哈希 ·
-编年史 · 注册表 · 输出）；拒绝总是以文字呈现；</li>
-<li>VM：基元集冻结，燃料 10 000 000 步，每个数字输入探测 0 和 1 000 000 隐藏边界；</li>
-<li>投影（AST 打印 ↔ 解析，双射）、字节码、代码生成、s2_format；</li>
-<li>八个绿色组件：分钱运算、阶乘、柜子计数器、预言机、TF-IDF 搜索。</li>
-</ul>
+<p>包含八阶段编译器、虚拟机、文本投影、字节码和 Python 代码生成器。八个示例组件包括阶乘和 TF-IDF 搜索。</p>
 <p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.1.0/deal-lang-0.1.0.zip">deal-lang-0.1.0.zip</a>（≈70 KB）</p>
 <p style="color:#87929b;font-size:13px">sha256: <code>ba9ff09c88ed150c6aa7af547c92962acf7c6fd8c278362bb28eb52e2d6301dc</code></p>
 </main>

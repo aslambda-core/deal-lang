@@ -4,20 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>语法与语义 — DEAL</title>
-<meta name="description" content="DEAL: a contract-first programming language for AI-authored code — canonical AST, printed projections, machine-judged witnesses.">
+<meta name="description" content="了解 DEAL 文件格式、测试用例和浏览器中的运行方式。">
 <link rel="stylesheet" href="../stil.css">
 </head>
 <body>
-<nav class="de-shapka"><a href="../index.html" class="de-logotip">DEAL</a><a href="../index.html">首页</a><a href="../docs.html">语法</a><a href="../benchmark.html">基准测试</a><a href="../download.html">下载</a><a href="../releases.html">发布</a><span class="de-yazyki"><a href="../index.html" class="">RU</a><a href="../en/index.html" class="">EN</a><a href="index.html" class="de-aktivnyy">CN</a></span></nav><main class="de-list">
+<nav class="de-shapka"><a href="index.html" class="de-logotip">DEAL</a><a href="index.html">首页</a><a href="docs.html">语法</a><a href="benchmark.html">基准测试</a><a href="download.html">下载</a><a href="releases.html">发布</a><span class="de-yazyki"><a href="../docs.html" hreflang="ru">RU</a><a href="../en/docs.html" hreflang="en">EN</a><a href="docs.html" hreflang="zh-Hans" class="de-aktivnyy" aria-current="page">CN</a></span></nav><main class="de-list">
 <h1>语法与语义</h1>
-<p>以下全部是语言规范，由活编译器与浏览器内的机器验证——本页底部的网页解释器
-就在浏览器中执行这套规范。</p>
-
-<h2>§1. <code>.deal</code> 文件 —— 规范 AST</h2>
-<p>文件存储<strong>机器可读的 JSON AST</strong>——组件的唯一事实来源。不存在
-“程序文本”：投影是计算出来的视图，由 AST 打印。规范规则：确定性序列化顺序
-（同一语义的两个序列哈希必须逐字节一致）、单一 utf-8 编码、每种构造单一拼写
-（无别名）。</p>
+<h2>§1. JSON 与文本投影</h2>
+<p>程序以 JSON 格式的抽象语法树（AST）保存在 <code>.deal</code> 文件中。<code>сделки</code> 数组列出函数，<code>тело</code> 包含函数体，<code>свидетель</code> 包含测试用例。下方片段中的省略号表示省去的内容。</p>
 <pre><code>{"файл": "цена_за_единицу",
  "сделки": [
   {"имя": "деление",
@@ -29,210 +23,103 @@
                  {"вход": {"а": 100000, "б": 0}, "отказ": "деление_на_ноль"}]},
   {"имя": "цена_за_единицу", "…": "…"}
  ]}</code></pre>
-<div class="de-primechanie"><p>字段名是俄语的——规范将其固定，下文各表给出每个
-关键字与字段的中文释义。<code>.deal</code> 文件始终使用这些规范拼写。</p></div>
-
+<p>投影是语法树的可读文本形式，例如除法节点显示为 <code>а / б</code>。请用 UTF-8 编码的 JSON 保存完整程序。<a href="https://github.com/aslambda-core/deal-lang/blob/main/SYNTAX.md">往返转换测试</a>中，八个示例组件都能还原，四个标准库文件则无法完整还原。在<a href="#de-ploshadka">在线解释器</a>中请输入完整 JSON，保留俄文键名。</p>
 <h2>§2. 类型</h2>
-<p><code>число</code>（数，浮点）、<code>строка</code>（字符串）、
-<code>список</code>（列表）、<code>словарь</code>（字典）、<code>статус</code>
-（布尔）、<code>файл</code>（状态架上的地址）。刻意不设复合结构——复杂内容由交易组装。</p>
-
-<h2>§3. 契约与交易</h2>
-<p><strong>交易</strong>是程序的单位：契约头 + 主体 + 见证。无主体的契约是接口：
-可以声明，不可调用（编译器会拒绝）。</p>
-<ul>
-<li><code>требует</code>（要求）——前置条件；不满足时抛出规范拒绝
-<code>нарушен_договор</code>（契约被违反），而非崩溃。</li>
-<li><code>даёт</code>（确保）——后置条件；在<em>每个</em>见证用例的主体执行之后
-运行（结果以 <code>это</code> 之名进入表达式）。</li>
-<li><code>отказы</code>（拒绝）——交易拒绝名的封闭清单；主体中的
-<code>стой</code>（停止）必须引用其中之名或规范名。</li>
-</ul>
-
-<h2>§4. 主体操作</h2>
+<p><code>число</code> 表示数值，<code>строка</code> 表示字符串，<code>статус</code> 表示布尔值，<code>список</code> 表示列表，<code>словарь</code> 表示字典，<code>файл</code> 表示状态存储中的地址。</p>
+<h2>§3. 函数与契约</h2>
+<p>DEAL 中的函数称为 deal，包含契约、函数体和用例。契约可指定前置条件 <code>требует</code>、后置条件 <code>даёт</code> 和错误列表 <code>отказы</code>。前置条件不成立时返回 <code>нарушен_договор</code>。后置条件中的 <code>это</code> 表示返回值。</p>
+<h2>§4. 语句</h2>
 <table>
-<thead><tr><th>操作</th><th>示例</th><th>裁决</th></tr></thead>
+<thead><tr><th>操作</th><th>片段</th><th>作用</th></tr></thead>
 <tbody>
-<tr><td><code>присваивание</code>（赋值）</td><td><code>{"имя": "цена", "что": {…}}</code></td><td>先裁决表达式，再宣告名字</td></tr>
-<tr><td><code>верни</code>（返回）</td><td><code>{"что": {…}}</code></td><td>返回交易的值</td></tr>
-<tr><td><code>стой</code>（停止）</td><td><code>{"отказ": "名", "причина": "…"}</code></td><td>拒绝在契约中命名；沿调用栈上浮，直至等待它的见证</td></tr>
-<tr><td><code>присоединить</code>（追加）</td><td><code>{"имя": "список", "что": {…}}</code></td><td>追加到列表；首个元素自动创建列表</td></tr>
-<tr><td><code>если / иначе</code>（如果/否则）</td><td><code>{"условие": {…}, "то": […], "иначе": […]}</code></td><td>两个分支均受静态裁决</td></tr>
-<tr><td><code>для-каждого-до</code>（至界循环）</td><td><code>{"переменная": "i", "до": {…}, "тело": […]}</code></td><td>循环必须带契约内的边界；无界循环不可能存在</td></tr>
-<tr><td><code>полка-пиши</code>（架写）</td><td><code>{"адрес": {…}, "значение": {…}}</code></td><td>状态只放在架上，原子写入</td></tr>
+<tr><td><code>присваивание</code>（赋值）</td><td><code>{"имя": "цена", "что": {…}}</code></td><td>计算表达式并保存结果</td></tr>
+<tr><td><code>верни</code>（返回）</td><td><code>{"что": {…}}</code></td><td>返回函数结果</td></tr>
+<tr><td><code>стой</code>（停止）</td><td><code>{"отказ": "名", "причина": "…"}</code></td><td>以指定的错误结束调用</td></tr>
+<tr><td><code>присоединить</code>（追加）</td><td><code>{"имя": "список", "что": {…}}</code></td><td>向列表追加元素，必要时创建列表</td></tr>
+<tr><td><code>если / иначе</code>（如果/否则）</td><td><code>{"условие": {…}, "то": […], "иначе": […]}</code></td><td>编译器会检查两个分支</td></tr>
+<tr><td><code>для-каждого-до</code>（有界循环）</td><td><code>{"переменная": "i", "до": {…}, "тело": […]}</code></td><td>执行有上限的循环</td></tr>
+<tr><td><code>полка-пиши</code>（写入状态）</td><td><code>{"адрес": {…}, "значение": {…}}</code></td><td>将值写入指定的存储位置</td></tr>
 </tbody>
 </table>
-<p>没有：指针、类 eval 构造、自由函数、架子边界之外的副作用。</p>
-
 <h2>§5. 表达式</h2>
 <table>
-<thead><tr><th>操作</th><th>字段</th><th>说明</th></tr></thead>
+<thead><tr><th>操作</th><th>字段</th><th>结果</th></tr></thead>
 <tbody>
 <tr><td><code>константа</code>（常量）</td><td><code>значение</code></td><td>字面量</td></tr>
-<tr><td><code>поле</code>（字段）</td><td><code>имя</code></td><td>先于使用，在输入/пусть/赋值中声明</td></tr>
-<tr><td><code>арифметика</code>（算术）</td><td><code>лево, чем, право</code></td><td><code>+ - * / %</code>；除零/模零 —— 拒绝 <code>деление_на_ноль</code></td></tr>
-<tr><td><code>сравнение</code>（比较）</td><td><code>лево, чем, право</code></td><td><code>== != &lt; &gt; &lt;= &gt;=</code>；不可比类型 —— 拒绝 <code>типы_не_сошлись</code>（类型不符）</td></tr>
-<tr><td><code>и / или / не</code>（与/或/非）</td><td><code>лево, право / что</code></td><td>布尔，短路</td></tr>
-<tr><td><code>зов</code>（调用）</td><td><code>договор, аргументы</code></td><td>原语或文件中的交易；实参个数是契约的一部分</td></tr>
-<tr><td><code>полка-читай</code>（架读）</td><td><code>адрес</code></td><td>文件缺失/无法解析 —— 拒绝 <code>полка_не_доступна</code>（架不可用）</td></tr>
+<tr><td><code>поле</code>（字段）</td><td><code>имя</code></td><td>输入或已定义变量的值</td></tr>
+<tr><td><code>арифметика</code>（算术）</td><td><code>лево, чем, право</code></td><td><code>+ - * / %</code>。除数为零时，除法和取模均返回 <code>деление_на_ноль</code></td></tr>
+<tr><td><code>сравнение</code>（比较）</td><td><code>лево, чем, право</code></td><td><code>== != &lt; &gt; &lt;= &gt;=</code>。类型不兼容时可能返回 <code>типы_не_сошлись</code></td></tr>
+<tr><td><code>и / или / не</code>（与/或/非）</td><td><code>лево, право / что</code></td><td>支持短路求值的逻辑运算</td></tr>
+<tr><td><code>зов</code>（调用）</td><td><code>договор, аргументы</code></td><td>调用内置操作或其他函数</td></tr>
+<tr><td><code>полка-читай</code>（读取状态）</td><td><code>адрес</code></td><td>文件缺失或 JSON 格式错误时返回 <code>полка_не_доступна</code></td></tr>
 </tbody>
 </table>
-
-<h2>§6. 原语 —— 冻结的 VM 集合</h2>
-<p>AI 永远不写原语：原语由 VM 实现，只随版本化决定增长。注意：<code>округлено</code>
-（取整）采用<strong>四舍五入（半入）</strong>的数学规则，而非银行家舍入——
-<code>округлено(2.5, 0) = 3</code>，<code>округлено(0.125, 2) = 0.13</code>。</p>
+<h2>§6. 虚拟机内置操作</h2>
 <table>
-<thead><tr><th>原语</th><th>含义</th></tr></thead>
+<thead><tr><th>操作</th><th>作用</th></tr></thead>
 <tbody>
-<tr><td><code>округлено(х, разряд)</code></td><td>半入取整；<code>округлено(0.125, 2) = 0.13</code></td></tr>
-<tr><td><code>хеш(х)</code></td><td>字符串表示的 sha256</td></tr>
-<tr><td><code>сумма · длина · максимум · минимум</code></td><td>列表与字符串上的聚合</td></tr>
-<tr><td><code>склейка(список, разделитель)</code></td><td>由元素生成字符串</td></tr>
-<tr><td><code>нижний-регистр · логарифм · время</code></td><td>字符串、数学、Unix 时间</td></tr>
-<tr><td><code>элемент(список, номер)</code></td><td>越界 —— 规范拒绝 <code>за_краем</code>，而非 IndexError</td></tr>
-<tr><td><code>тип-из(х)</code></td><td>以值返回类型名</td></tr>
-<tr><td><code>список · словарь · ключи · поле-из-или · поле-записать · поставить</code></td><td>数据的构造与遍历</td></tr>
-<tr><td><code>полка-читай-или(адрес, умолчание)</code></td><td>带默认值的读取：文件缺失——取默认值，而非拒绝</td></tr>
+<tr><td><code>округлено(х, разряд)</code></td><td>距离相等时向远离零的方向舍入。例如 <code>округлено(0.125, 2) = 0.13</code></td></tr>
+<tr><td><code>хеш(х)</code></td><td>字符串表示的 SHA-256 哈希值</td></tr>
+<tr><td><code>сумма · длина · максимум · минимум</code></td><td>求和、长度、最大值和最小值</td></tr>
+<tr><td><code>склейка(список, разделитель)</code></td><td>连接列表元素。Python 虚拟机使用第三个参数作为分隔符，忽略第二个参数</td></tr>
+<tr><td><code>нижний-регистр · логарифм · время</code></td><td>转小写、对数、Unix 时间</td></tr>
+<tr><td><code>элемент(список, номер)</code></td><td>索引越界时可能返回 <code>за_краем</code></td></tr>
+<tr><td><code>тип-из(х)</code></td><td>返回类型名称</td></tr>
+<tr><td><code>список · словарь · ключи · поле-из-или · поле-записать · поставить</code></td><td>创建或更新集合，读取键和值</td></tr>
+<tr><td><code>полка-читай-или(адрес, умолчание)</code></td><td>文件不存在时返回默认值</td></tr>
 </tbody>
 </table>
-<p>原语内部的原始异常被翻译为规范拒绝 <code>типы_не_сошлись</code>（类型不符），
-附带原语名与修正提示——原语从不“沿 Python 栈坠落”，总是以言语作答。</p>
-
-<h2>§7. 见证 —— 交易的证明</h2>
-<ul>
-<li>至少 <strong>2 个用例</strong>（有输入的交易——须含边界）；无输入的交易
-只需 1 个：输入空间为空，无边界可言。</li>
-<li>用例形：<code>{"вход": {…}, "выход": …}</code> 或
-<code>{"вход": {…}, "отказ": "名"}</code>；性质用例
-<code>{"свойство": {…}}</code> ——用于无法固化为数字的值。</li>
-<li>数字比较容差 <strong>1e-9</strong>（浮点比较不脆弱）。</li>
-<li>后置条件 <code>даёт</code> 在每个用例上自动检查——双重裁决：主体与契约。</li>
-<li><strong>隐藏边界</strong>：对每个数值输入，编译器代入 0 与 1 000 000——
-交易必须以规范拒绝或有意义的数字作答；不可预测的崩溃会将交易染红。边界用
-<code>требует</code>（要求）围栏：</li>
-</ul>
+<h2>§7. 检查用例</h2>
+<p>有输入的函数至少需要两个用例，无输入时只需一个。用例可以指定预期值、错误名称或结果应满足的性质。虚拟机精确比较整数，浮点数的容差为 1e-9。</p>
+<p>编译器还会检查数值输入为 0 和 1,000,000 时的行为。阶乘示例使用 <code>требует</code> 限制参数范围。即使检查通过，其他输入仍可能触发错误。</p>
 <pre><code>{"требует": {"оп": "и",
   "лево":  {"оп": "сравнение", "чем": "&gt;=", "лево": {"оп": "поле", "имя": "n"},
             "право": {"оп": "константа", "значение": 0}},
   "право": {"оп": "сравнение", "чем": "&lt;=", "лево": {"оп": "поле", "имя": "n"},
             "право": {"оп": "константа", "значение": 100000}}}}</code></pre>
-<div class="de-primechanie"><p>活的教训：未加围栏的“阶乘”交易在隐藏边界
-n=1 000 000 上诚实地转了一百万次解释器迭代——<code>требует</code> 以规范方式
-切除了该边界，编译回到不到一秒。围栏不是装饰，而是证明的一部分。</p></div>
-<div class="de-primechanie"><p><strong>见证的边界——如实陈述：</strong>见证在命名与
-隐藏用例上证明“一致 / 不一致”——它证明的是错误的<strong>存在</strong>，而非不存在。
-见证的质量是证明的一部分：弱用例弱裁决（见证由同一个 AI 提交——这是语言的已知边界，
-而非秘密）。规范中的缓解：隐藏边界 0 与 1 000 000、边界用例、性质用例、每个用例上的
-“确保”。</p></div>
-
-<h2>§8.1. v0.1.1 的实现 —— 今日已裁决者与下一道缝</h2>
-<p>外部审计（独立 AI，11月20日）将描述与包代码逐条对照。诚实的汇总：</p>
-<table>
-<thead><tr><th>声明</th><th>v0.1.1 的事实</th></tr></thead>
-<tbody>
-<tr><td>阶段 2 —— 完整性</td><td>裁决 <code>名/输入/主体/见证</code>；<code>输出</code>/<code>拒绝</code>在文件中声明，其强制执行是下一道缝</td></tr>
-<tr><td>阶段 3 —— 可行性</td><td>静态：调用存在、字段先声明后使用、<code>стой</code>引用已命名拒绝；无静态类型检查——类型由见证（阶段 4）捕获</td></tr>
-<tr><td>阶段 1 —— 形式</td><td>未知操作在阶段 3/4 以名拒答；独立的形式检查是下一道缝</td></tr>
-<tr><td>“拒绝总是言明”</td><td>编译器拒绝以 JSON 打印：<code>{阶段, 责任者, 原因, 如何修正}</code>；无 traceback</td></tr>
-<tr><td>架子边界</td><td>地址不越出架子文件夹（与 <code>POLKA + os.sep</code> 比较）；向相邻文件夹的逃逸已封堵（<code>../polka_*</code> 探针验证）</td></tr>
-<tr><td>八个绿色组件</td><td>包内 8/8，含架子固定件；投影的双射性经独立审计确认</td></tr>
-</tbody>
-</table>
-
-<h2>§8.2. 第二轮审计 —— v0.1.2 修复了什么</h2>
-<p>同一外部 AI 做了更深的审计：货币语义、类型、沙箱、代码生成、确定性。
-每一条都已在 v0.1.2 修复，并按复现用例验证：</p>
-<table>
-<thead><tr><th>错误</th><th>复现</th><th>v0.1.2 修复</th></tr></thead>
-<tbody>
-<tr><td>可变列表字面量跨调用泄漏</td><td>两个用例 [1,9] / [1,8] → [1,9,8]</td><td>列表/字典字面量在执行时深拷贝</td></tr>
-<tr><td>浮点取整不安全</td><td>округлено(1.005, 2) → 1.0</td><td>从字符串表示的 Decimal，ROUND_HALF_UP：1.005 → 1.01；2.5 → 3；0.125 → 0.13 —— “半入”规范保留</td></tr>
-<tr><td>见证比较丢失精度</td><td>1e17+5 “等于” 1e17</td><td>整数精确比较（去掉浮点转换），分数 —— 1e-9 容差（已声明的规范）</td></tr>
-<tr><td>输入类型不被裁决</td><td>在声明的 число 下提交字符串 —— 绿色</td><td>输入类型在每个用例上裁决；不符 —— 规范拒绝</td></tr>
-<tr><td>架写逃逸</td><td>../polka_evil/pwned.json 被创建</td><td>v0.1.1 已封堵（POLKA + os.sep 边界覆盖写入）——已复核</td></tr>
-<tr><td>代码生成：名字注入 exec（CWE-94）</td><td>变量 i' —— SyntaxError 外泄</td><td>循环变量必须是规范标识符；不合规者 —— 规范拒绝</td></tr>
-<tr><td>无步数限制</td><td>到 10^12 的循环挂死编译器</td><td>燃料：10 000 000 步 —— 规范拒绝 «топливо» 约 5 秒返回，而非永远；每用例重置</td></tr>
-<tr><td>拒绝未写入登记</td><td>拒绝后 reestr.jsonl 未变</td><td>编译器拒绝写入登记（tip: otkaz，阶段，原因）</td></tr>
-<tr><td>AST 接受 NaN</td><td>NaN 序列化为非法 JSON</td><td>加载与序列化均禁止 NaN/Infinity（allow_nan=False）</td></tr>
-</tbody>
-</table>
-<p>如实陈述的剩余项：分数值的 1e-9 容差是规范（货币：分币），其内 1e-10 噪声可通过；
-阶段 3 的静态类型检查是语言的下一道缝，在建设中。基准测试方法学与原生后端
-不在包内（试点数字，<a href="benchmark.html">已标注</a>）。</p>
-<h2>§8.3. 第三轮审计 —— v0.1.3</h2>
-<p>更深：组合、货币、完整性、后端等价。全部在 v0.1.3 关闭，并按复现用例验证：</p>
-<table>
-<thead><tr><th>错误</th><th>复现</th><th>v0.1.3 修复</th></tr></thead>
-<tbody>
-<tr><td>菱形导入被误判为循环</td><td>A→{B,C}，B→D，C→D —— “重复”拒绝</td><td>循环按路径（栈）裁决，相同哈希的导入去重；导入带来完整的传递环境（活的发现：被导入文件内的调用以 нет_договора 倒下）</td></tr>
-<tr><td>裸的 decimal.InvalidOperation 外泄</td><td>округлено(1e100, 2) —— traceback</td><td>带余量的 Decimal 上下文 + DecimalException 进入原语网络 —— 规范拒绝；1e30 可计算</td></tr>
-<tr><td>燃料被代码生成绕过</td><td>1e9 循环挂死代码生成</td><td>生成的每圈调用 _sf() —— 规范拒绝 «топливо» 约 2 秒</td></tr>
-<tr><td>int↔float 比较隐藏精度损失</td><td>(1e16+1)/1 → float 1e16 “等于” int 1e16+1</td><td>混合对精确比较</td></tr>
-<tr><td>编年史无哈希链</td><td>“不可缩短”仅是约定</td><td>每条记录携带 pred + hesh_zapisi —— 缩短会断链且可见</td></tr>
-<tr><td>固定 .tmp —— 写者竞态</td><td>同地址两次写入</td><td>tmp 唯一（pid+随机），replace 保持原子</td></tr>
-<tr><td>登记无限增长</td><td>每次绿色编译存完整 AST</td><td>按哈希重复 —— 轻记录（tip: povtor，无 AST）</td></tr>
-<tr><td>协议中的错字 тии_не_сошлись</td><td>——</td><td>типы</td></tr>
-<tr><td>允许字符串×数字</td><td>"ab"*3 → "ababab"</td><td>算术严格：字符串由 склейка 原语拼接</td></tr>
-<tr><td>深度 300 硬编码</td><td>factorial(&gt;300) 不可算</td><td>vm.ГЛУБИНА_ПОТОЛОК = N —— 可配置</td></tr>
-</tbody>
-</table>
-<div class="de-primechanie"><p><strong>后端差分探针</strong>（审计的建议——已采纳）：
-300 个随机表达式在解释器与字节码上运行 —— <strong>300/300 一致</strong>，零分歧。
-如实剩余：静态类型裁决（阶段 3）、分数值的 1e-9 容差（货币规范）、原生后端与
-基准方法学 —— 在包外。</p></div>
-
-<h2>§8. 拒绝 —— 总是言明</h2>
-<p>VM 的规范拒绝名：<code>деление_на_ноль</code>（除零）、
-<code>нарушен_договор</code>（契约被违反）、<code>полка_не_доступна</code>（架不可用）、
-<code>нет_договора</code>（无此交易）、<code>нет_имени</code>（无此名）、
-<code>нет_операции</code>（无此操作）、<code>полка_наружу</code>（越出架界）、
-<code>типы_не_сошлись</code>（类型不符）、<code>за_краем</code>（越界）、
-<code>глубина</code>（深度）、<code>топливо</code>（燃料——v0.1.2：计算耗尽
-1000 万步主体，代替无限循环）。拒绝沿调用栈上浮，直到等待它的见证——或抵达计算顶部。
-语言刻意不设捕获构造：拒绝总是被命名，且总会到达。</p>
-<p>编译器拒绝有四个字段：</p>
+<h2>§8. 错误与诊断</h2>
+<p>具名错误会沿调用链传递。用例可以指定预期错误，例如达到步数上限时返回 <code>топливо</code>。下方诊断示例包含阶段、错误位置、原因和建议的修改方法。</p>
 <pre><code>{"стадия": 3, "виновник": "зов деление_не_то",
  "причина": "договора нет в ввозах сделки; доступен деление (хеш a1b2c3)",
  "что_править": "замени зов на деление или добавь ввоз хеша"}</code></pre>
-
-<h2>§9. 十六种变换 —— AI 工作的全部方式</h2>
+<p><code>деление_на_ноль · нарушен_договор ·
+полка_не_доступна · нет_договора · нет_имени · нет_операции · полка_наружу ·
+типы_не_сошлись · за_краем · глубина · топливо</code></p>
+<details><summary>早期测试与<a href="benchmark.html">性能测量</a></summary>
+<h3>§8.1. v0.1.1</h3>
+<p>新增测试状态文件，限制对上级目录的访问。命令行使用 JSON 输出诊断信息。八个组件均通过检查。</p>
+<h3>§8.2. v0.1.2</h3>
+<p>Decimal 使用 ROUND_HALF_UP 将 1.005 舍入到 1.01。新增输入类型检查和一千万步的执行上限。禁止 NaN 和 Infinity。</p>
+<h3>§8.3. v0.1.3</h3>
+<p>修复共享依赖、整数与浮点数比较及 Decimal 大数处理。日志条目通过哈希值相连。两种执行模式在 300 个表达式上的结果一致。</p>
+</details>
+<h2>§9. 语法树变换</h2>
+<p>下表列出语言设计中的变换。已实现的操作标有首次发布的版本。</p>
 <table>
-<thead><tr><th>#</th><th>变换</th><th>编译器裁决</th></tr></thead>
+<thead><tr><th>#</th><th>操作</th><th>版本</th></tr></thead>
 <tbody>
-<tr><td>1</td><td><code>ввести-сделку</code>（引入交易）</td><td>至少 1 个见证用例，含边界</td></tr>
-<tr><td>2</td><td><code>ввести-договор</code>（引入辅助契约）</td><td>契约完整，无被拒调用</td></tr>
-<tr><td>3</td><td><code>заменить-тело</code>（替换主体）</td><td>全部见证已执行，每个皆有“确保”</td></tr>
-<tr><td>4</td><td><code>добавить-кейс-свидетель</code>（添加见证用例）</td><td>即刻执行；缺失边界即成 претенз</td></tr>
-<tr><td>5</td><td><code>убрать-кейс</code>（移除用例）</td><td>剩余用例须足够且含边界</td></tr>
-<tr><td>6</td><td><code>сузить-требует</code>（收窄要求）</td><td>全部调用方重新检查</td></tr>
-<tr><td>7</td><td><code>расширить-даёт</code>（拓宽确保）</td><td>全部见证重新运行</td></tr>
-<tr><td>8</td><td><code>добавить-отказ</code>（添加拒绝）</td><td>调用方主体须引用新拒绝</td></tr>
-<tr><td>9</td><td><code>заменить-зов</code>（替换调用）</td><td>新契约按哈希；类型与拒绝均已核算</td></tr>
-<tr><td>10</td><td><code>переименовать-с-переносом-зовущих</code>（重命名并迁移调用方）</td><td>所有调用方全部迁移</td></tr>
-<tr><td>11</td><td><code>расколоть-по-шву</code>（沿缝拆分）</td><td>两交易之和等价于原交易</td></tr>
-<tr><td>12</td><td><code>влить-сделки</code>（合并交易）</td><td>合并后等价于二者之和</td></tr>
-<tr><td>13</td><td><code>ввести-тип</code>（引入类型）</td><td>只能通过收窄/拓宽来应用</td></tr>
-<tr><td>14</td><td><code>пометить-карантин</code>（标记隔离）</td><td>不可验证者只活在沙箱中</td></tr>
-<tr><td>15</td><td><code>вынести-в-примитивник</code>（提为原语）</td><td>主体成为 VM 调用</td></tr>
-<tr><td>16</td><td><code>удвоить-компонент-с-вариацией</code>（带变体复制组件）</td><td>新组件独立</td></tr>
+<tr><td>1</td><td><code>ввести-сделку</code>（新增函数）</td><td>v0.4.0</td></tr>
+<tr><td>2</td><td><code>ввести-договор</code>（引入辅助契约）</td><td>设计阶段</td></tr>
+<tr><td>3</td><td><code>заменить-тело</code>（替换函数体）</td><td>v0.4.0</td></tr>
+<tr><td>4</td><td><code>добавить-кейс-свидетель</code>（添加测试用例）</td><td>v0.4.0</td></tr>
+<tr><td>5</td><td><code>убрать-кейс</code>（移除用例）</td><td>v0.4.0</td></tr>
+<tr><td>6</td><td><code>сузить-требует</code>（收紧前置条件）</td><td>v0.4.0</td></tr>
+<tr><td>7</td><td><code>расширить-даёт</code>（扩展后置条件）</td><td>v0.4.0</td></tr>
+<tr><td>8</td><td><code>добавить-отказ</code>（添加错误类型）</td><td>v0.4.0</td></tr>
+<tr><td>9</td><td><code>заменить-зов</code>（替换调用）</td><td>v0.4.0</td></tr>
+<tr><td>10</td><td><code>переименовать-с-переносом-зовущих</code>（重命名并迁移调用方）</td><td>v0.4.1</td></tr>
+<tr><td>11</td><td><code>расколоть-по-шву</code>（拆分函数）</td><td>v0.4.2</td></tr>
+<tr><td>12</td><td><code>влить-сделки</code>（合并函数）</td><td>v0.4.1</td></tr>
+<tr><td>13</td><td><code>ввести-тип</code>（引入类型）</td><td>设计阶段</td></tr>
+<tr><td>14</td><td><code>пометить-карантин</code>（标记隔离）</td><td>设计阶段</td></tr>
+<tr><td>15</td><td><code>вынести-в-примитивник</code>（转换为内置操作）</td><td>设计阶段</td></tr>
+<tr><td>16</td><td><code>удвоить-компонент-с-вариацией</code>（复制并修改组件）</td><td>v0.4.1</td></tr>
 </tbody>
 </table>
-
-<h2>§10. 语言的禁令</h2>
-<ol>
-<li>主体中的自由文本——只有规范操作。</li>
-<li>架子边界之外的副作用（网络、进程、屏幕）。</li>
-<li>无界循环——边界是契约的一部分。</li>
-<li>按路径/名称的松散依赖——只有契约的哈希地址。</li>
-<li>可变的全局状态——只有架子。</li>
-<li>同一构造的两种拼写——编译器强制规范。</li>
-<li>组件主体中的机密。</li>
-</ol>
-
-<h2>§11. 网页解释器</h2>
-<p>规范直接在浏览器中执行——与 Python VM 相同的语义：相同的规范拒绝、相同的
-取整规则、相同的调用深度与见证裁决。</p>
+<h2>§10. 限制</h2>
+<p>函数体由语法树中的操作组成。循环必须有上限。状态使用专用存储，导入文件通过哈希值检查。DEAL 没有执行任意文本、发送网络请求或启动进程的操作。请勿在程序文件中保存密钥。</p>
+<h2>§11. 在线解释器</h2>
+<p>选择示例并点击“运行”，比较预期值与实际结果。点击“重置”恢复原始示例，然后再次点击“运行”。</p>
 <div class="de-ploshadka" id="de-ploshadka">
 <div class="ryad">
 <label for="de-vybor-primera" style="color:#87929b">示例：</label>

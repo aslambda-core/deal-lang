@@ -1,0 +1,113 @@
+{
+  "cpu": "Intel(R) Xeon(R) CPU E5-2690 v2 @ 3.00GHz",
+  "os": "Windows 10",
+  "arch": "AMD64",
+  "python": "CPython 3.14.6",
+  "metric": "wall time in ms per fresh process, including startup and output, excluding build",
+  "workload": "sum(i % 7 for i in range(n)), Deal AST, memo off",
+  "warmups": 1,
+  "repeats": 7,
+  "unavailable": {
+    "rattle": "Untested source. This test CPU lacks AVX2, required by the Rattle toolchain."
+  },
+  "cases": [
+    {
+      "n": 200,
+      "checksum": 594,
+      "results": {
+        "python": {
+          "raw_ms": [
+            59.4028,
+            64.1622,
+            68.5886,
+            56.4413,
+            59.8873,
+            57.0738,
+            58.387
+          ],
+          "median_ms": 59.4028
+        },
+        "deal": {
+          "raw_ms": [
+            134.7063,
+            186.0288,
+            150.2399,
+            133.1834,
+            130.1054,
+            166.0242,
+            156.7355
+          ],
+          "median_ms": 150.2399
+        },
+        "blood": {
+          "raw_ms": [
+            16.6324,
+            15.7899,
+            15.6192,
+            16.4923,
+            15.8408,
+            23.0187,
+            16.546
+          ],
+          "median_ms": 16.4923
+        },
+        "rattle": null
+      }
+    },
+    {
+      "n": 20000,
+      "checksum": 59997,
+      "results": {
+        "python": {
+          "raw_ms": [
+            78.0742,
+            77.8784,
+            85.2377,
+            61.8743,
+            58.2301,
+            61.3695,
+            91.8835
+          ],
+          "median_ms": 77.8784
+        },
+        "deal": {
+          "raw_ms": [
+            255.4363,
+            349.1134,
+            346.7677,
+            269.9934,
+            278.0596,
+            262.0703,
+            281.0749
+          ],
+          "median_ms": 278.0596
+        },
+        "blood": {
+          "raw_ms": [
+            16.5006,
+            18.6195,
+            16.2614,
+            17.3664,
+            16.2887,
+            16.0074,
+            20.1514
+          ],
+          "median_ms": 16.5006
+        },
+        "rattle": null
+      }
+    }
+  ],
+  "date": "2027-01-01",
+  "blood_version": "0.0.30",
+  "blood_cpu": "x86-64",
+  "clang": "20.1.8",
+  "blood_mode": "release",
+  "sources": {
+    "skorost/checksum.blood": "553bc6b3fc2747f8d710af9fca3d60e5ec60866da9d7022ff2786f60861e14b3",
+    "skorost/compare.py": "0e8be22ee51c332666545c503fc6d5765e496205500a8d6832315d87aa241aa6",
+    "deal/vm.py": "82e5bb403ac18ded86130bda71507e3085f2deae72ca142392fa1345a896b609"
+  },
+  "measured_vm_sha256": "f46645b589fe6296c85150a1ebf464e614186e19eadf59ec69fcb43b45e76b56",
+  "note": "Only comments in deal/vm.py changed after timing. Python syntax trees were compared and match."
+}

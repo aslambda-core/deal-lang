@@ -55,10 +55,39 @@ difference. Passing every original example still left two possible
 rounding rules. A witness checks the behavior it describes. Other inputs
 can reveal other mistakes.
 
-**Have another counterexample?** Share the smallest input you found,
+**Have another counterexample?** [Share](https://github.com/aslambda-core/deal-lang/issues/1) the smallest input you found,
 the expected value or refusal, the actual outcome and the version you ran.
 An especially useful example distinguishes two programs that agree on all
 existing witnesses.
+
+## Process benchmarks
+
+[Run the benchmark](skorost/README.md) or inspect the [raw timings](skorost/process-results.json).
+A fresh process computes a checksum and prints it. Results cover the DEAL AST
+interpreter, CPython and Blood. The Rattle source is untested and has no timing.
+
+## Reading DEAL syntax
+
+The demo checks two additions and prints the **projection**, a readable
+view of the program tree stored as JSON in a `.deal` file. The two rows
+under `свидетель` specify the expected sums.
+
+```sh
+python -B -I -X utf8 examples/syntax_lab.py --demo
+```
+
+```text
+файл сумма
+сделка плюс(а: число, б: число) -> число
+  тело:
+    верни а + б
+  свидетель:
+    а=2, б=3 -> 5
+    а=0, б=0 -> 0
+```
+
+See [Syntax](SYNTAX.md) for the parser, examples and limits on converting
+a projection back to the original tree.
 
 ## How a component works
 
@@ -96,8 +125,7 @@ cache. It leaves the component and build history unchanged.
 [Решить задачу](https://deal-lang.lteam.ru/challenge.html) ·
 [Открыть пример на Python](examples/witness_lab.py)
 
-DEAL — экспериментальный язык для людей и инструментов, которые строят
-программы по договорам. **Свидетель** задаёт вход и ожидаемый результат
+DEAL — экспериментальный язык программирования с договорами. **Свидетель** задаёт вход и ожидаемый результат
 или именованный отказ. Компилятор исполняет эти примеры при проверке
 программы.
 
@@ -121,7 +149,7 @@ python -B -I -X utf8 examples/witness_lab.py
 
 [Компонент цены](komponenty/cena_za_ednicu.deal) делит месячные расходы
 на число человек и округляет ответ до двух знаков после запятой.
-Лаборатория создаёт копию в памяти и меняет точность на один знак.
+Скрипт создаёт копию в памяти и меняет точность на один знак.
 Обе версии проходят два примера для деления и три для расчёта цены.
 В том числе обе правильно отказываются делить на ноль.
 
@@ -136,16 +164,48 @@ python -B -I -X utf8 examples/witness_lab.py
 `WITNESS LAB PASS` означает, что эксперимент воспроизвёл именно эту
 разницу. Другие входы могут выявить ошибки, которых нет в примерах.
 
-**Нашли другой контрпример?** Пришлите минимальный вход, ожидаемое
+**Нашли другой контрпример?** [Пришлите](https://github.com/aslambda-core/deal-lang/issues/1) минимальный вход, ожидаемое
 значение или отказ, фактический результат и версию компилятора.
 Особенно полезен пример, на котором расходятся две программы,
 проходящие все имеющиеся проверки.
+
+## Как сравнить время запуска
+
+[Методика и команды запуска](skorost/README.md) · [Результаты измерений](skorost/process-results.json)
+
+Для каждого входа проверяем ответ и измеряем время от запуска процесса до
+завершения. Есть результаты для интерпретатора DEAL, CPython и Blood.
+Исходник для Rattle подготовлен, но пока не проверен.
+
+## Как читать код DEAL
+
+Запустите пример из корня репозитория. Программа проверит два сложения
+и выведет **проекцию** — текстовое представление дерева программы.
+В файле `.deal` это дерево хранится в JSON. В разделе `свидетель` после
+стрелки указана ожидаемая сумма.
+
+```sh
+python -B -I -X utf8 examples/syntax_lab.py --demo
+```
+
+```text
+файл сумма
+сделка плюс(а: число, б: число) -> число
+  тело:
+    верни а + б
+  свидетель:
+    а=2, б=3 -> 5
+    а=0, б=0 -> 0
+```
+
+В [описании синтаксиса](SYNTAX.md) показано, как получить проекцию
+из файла и в каких случаях её можно разобрать обратно без потерь.
 
 ## Устройство компонента
 
 - Файл `.deal` хранит каноническое дерево программы в JSON.
   [Проекции](deal/proekciya.py) позволяют печатать и разбирать читаемый текст.
-- [Превращения](deal/prevrashenie.py) изменяют дерево. Ввоз фиксирует
+- [Превращения](deal/prevrashenie.py) изменяют дерево. Импорт фиксирует
   зависимость по хешу содержимого. Полная сборка ведёт журнал изменений.
 - [Компилятор](deal/kompilyator.py) проверяет структуру и вызовы, затем
   запускает свидетелей в [виртуальной машине](deal/vm.py). При отказе
@@ -159,7 +219,7 @@ python -B -I -X utf8 examples/witness_lab.py
 В **v0.10.1** при смене программ в одном долгоживущем процессе Python
 может повторно использоваться результат предыдущей программы. Перед
 сравнением версий задайте `DEAL_MEMO=0` в окружении **до запуска Python**
-или запускайте каждую версию в отдельном процессе. В лаборатории отключены
+или запускайте каждую версию в отдельном процессе. В скрипте отключены
 мемоизация ВМ и кеш четвёртой стадии компилятора. Исходный компонент и
 журнал сборки остаются без изменений.
 

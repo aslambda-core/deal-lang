@@ -1,26 +1,61 @@
-<!DOCTYPE html>
-<html lang="cn">
+<!doctype html>
+<html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>基准测试：Python / Rust / DEAL</title>
-<meta name="description" content="DEAL: a contract-first programming language for AI-authored code — canonical AST, printed projections, machine-judged witnesses.">
+<title>程序启动与计算基准测试 · DEAL, Python, Blood, Rattle</title>
+<meta name="description" content="每个程序都计算从 0 到 N − 1 的所有整数除以 7 的余数之和。耗时以毫秒计，包括启动新进程、加载模块、运行循环和输出结果。数值越小越快。">
+<link rel="canonical" href="https://deal-lang.lteam.ru/cn/benchmark.html">
+<link rel="alternate" hreflang="ru" href="https://deal-lang.lteam.ru/benchmark.html">
+<link rel="alternate" hreflang="en" href="https://deal-lang.lteam.ru/en/benchmark.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://deal-lang.lteam.ru/cn/benchmark.html">
+<link rel="alternate" hreflang="x-default" href="https://deal-lang.lteam.ru/benchmark.html">
 <link rel="stylesheet" href="../stil.css">
+<style>
+.de-list{max-width:980px}.de-list p{max-width:79ch}
+.measure{margin:24px 0;padding:16px 24px;border:1px solid var(--de-liniya);background:var(--de-panel);border-radius:12px}
+.measure h2{margin:5px 0 15px}.measure small{color:#b6c1ca}
+.measure td{font-variant-numeric:tabular-nums;font-size:17px}
+.measure th:not(:first-child),.measure td{text-align:right;white-space:nowrap}
+.measure th[scope=row]{font-weight:500;letter-spacing:normal;text-transform:none}
+.measure .na{font-size:14px;color:#bcc3ca}
+.table-wrap{overflow-x:auto}.de-list .de-tablica-vyvod{min-width:630px}
+.de-list a{overflow-wrap:anywhere}.de-list h1{line-height:1.15}
+#de-bench-oblast{overflow-x:auto}.de-bench-tablica{min-width:630px}
+.de-list .de-bar-ryad{grid-template-columns:190px 1fr 180px}
+.de-list .de-bar-polosa{display:flex;flex-direction:column;gap:3px;height:auto;overflow:visible;background:none;border:0}
+.de-list .de-bar-zalivka{height:5px;border-radius:4px}
+.de-list .de-bar-python{background:#7db7e5}.de-list .de-bar-rust{background:#e2a76e}.de-list .de-bar-deal{background:#91dab0}
+@media(max-width:600px){.de-list{padding:20px 14px}.measure{padding:14px 10px}.measure table :is(td,th){font-size:13px;padding:8px 4px;white-space:normal}.de-list h1{font-size:28px}.measure h2{font-size:20px}}
+</style>
 </head>
 <body>
-<nav class="de-shapka"><a href="../index.html" class="de-logotip">DEAL</a><a href="../index.html">首页</a><a href="../docs.html">语法</a><a href="../benchmark.html">基准测试</a><a href="../download.html">下载</a><a href="../releases.html">发布</a><span class="de-yazyki"><a href="../index.html" class="">RU</a><a href="../en/index.html" class="">EN</a><a href="index.html" class="de-aktivnyy">CN</a></span></nav><main class="de-list">
-<h1>基准测试：Python / Rust / DEAL</h1>
-<p>活试点实测：DEAL 原生后端（第 4 阶段）对抗纯 Python 与 Rust（LLVM -O），
-任务为三个独立的数值内核。AST 解释器（第 1 阶段）单独列出——它的代价是有意为之。</p>
-<div class="de-pereklyuchatel" id="de-bench-pereklyuchatel">
-<button data-nabor="nativ20">原生 2000万：DEAL vs Python、Rust</button>
-<button data-nabor="nativ82">原生 8192万：DEAL vs Rust</button>
-<button data-nabor="interp">AST 解释器 vs Python</button>
+<nav class="de-shapka"><a href="index.html" class="de-logotip">DEAL</a><a href="index.html">首页</a><a href="docs.html">语法</a><a href="benchmark.html">基准测试</a><a href="download.html">下载</a><a href="releases.html">发布</a><span class="de-yazyki"><a href="../benchmark.html" hreflang="ru">RU</a><a href="../en/benchmark.html" hreflang="en">EN</a><a href="benchmark.html" hreflang="zh-Hans" class="de-aktivnyy" aria-current="page">CN</a></span></nav>
+<main class="de-list">
+<h1>程序启动与计算基准测试</h1>
+<p>每个程序都计算从 0 到 N − 1 的所有整数除以 7 的余数之和。耗时以毫秒计，包括启动新进程、加载模块、运行循环和输出结果。数值越小越快。</p>
+<section class="measure" id="process">
+<h2>启动与计算</h2>
+<small>Windows 10 · Intel(R) Xeon(R) CPU E5-2690 v2 @ 3.00GHz · 2027-01-01</small>
+<div class="table-wrap">
+<table><thead><tr><th scope="col">实现</th><th scope="col">N = 200</th><th scope="col">N = 20 000</th></tr></thead>
+<tbody><tr data-runtime="deal"><th scope="row"><a href="https://github.com/aslambda-core/deal-lang/blob/main/skorost/compare.py">DEAL · AST</a></th><td>150.240 毫秒</td><td>278.060 毫秒</td></tr>
+<tr data-runtime="python"><th scope="row"><a href="https://github.com/aslambda-core/deal-lang/blob/main/skorost/compare.py">CPython 3.14.6</a></th><td>59.403 毫秒</td><td>77.878 毫秒</td></tr>
+<tr data-runtime="blood"><th scope="row"><a href="https://github.com/aslambda-core/deal-lang/blob/main/skorost/checksum.blood">Blood 0.0.30</a></th><td>16.492 毫秒</td><td>16.501 毫秒</td></tr>
+<tr data-runtime="rattle"><th scope="row"><a href="https://github.com/aslambda-core/deal-lang/blob/main/skorost/checksum.rt">Rattle</a></th><td class="na">尚未测量</td><td class="na">尚未测量</td></tr>
+</tbody></table>
 </div>
-<div id="de-bench-oblast"></div>
-<div class="de-primechanie"><p id="de-bench-primechanie"></p></div>
+<small>校验结果 · 200 → 594 · 20 000 → 59 997</small>
+<p>对每种输入，每个程序先预热一次。随后轮换执行顺序，表中列出七次运行的中位数。每次输出都用独立公式核对。</p>
+<p><a href="https://github.com/aslambda-core/deal-lang/blob/main/skorost/README.md">复现步骤 ↗</a> · <a href="https://github.com/aslambda-core/deal-lang/blob/main/skorost/process-results.json">原始数据 ↗</a></p>
+</section>
+<p>DEAL 通过 Python 解释器执行语法树。Blood 运行预先编译的程序。编译时间不计入结果。对于较小的输入，进程启动时间可能占很大比重。</p>
+<p>已提供 Rattle 源码。测试机器的处理器不支持构建 Rattle 所需的 AVX2，因此尚未验证该程序。 <a href="https://github.com/anthropics/rattle/blob/main/rattle/README.md">Rattle ↗</a> · <a href="https://github.com/anomalyco/blood/tree/v0.0.30">Blood ↗</a></p>
+<h2>历史测量</h2>
+<p>此前在 Xeon E5-2690 v2 上测量进程内各项计算的耗时，取五次运行的中位数。Rust 使用 LLVM -O 优化，Python 使用普通循环。这些测试使用的 DEAL 原生编译器尚未公开。比值为 DEAL 耗时除以另一种实现的耗时。</p>
+<div class="de-pereklyuchatel" id="de-bench-pereklyuchatel" role="group" aria-label="选择基准测试"><button type="button" data-nabor="nativ20">原生代码 · 2000 万</button><button type="button" data-nabor="nativ82">原生代码 · 8192 万</button><button type="button" data-nabor="interp">DEAL 解释器</button></div>
+<div id="de-bench-oblast" aria-live="polite"></div>
 <script src="../bench.js"></script>
-<div class="de-primechanie"><p>Методика（раунд 9）：замер ступени 1 —— интерпретатор AST на пилюле 19.11；с v0.8.0 пакет везёт skorost/bench.py —— режим и машина печатаются в выводе，воспроизводи сам. Внешние замеры AST дают ×50–97 против таблицы ниже ×8–19 —— расхождение названо честно；нативные цифры —— ступень 4 пилота，бэкенд не опубликован （пометка стоит）.</p></div>
 </main>
 <footer class="de-podval">DEAL — 合约语言 · © 2026 L-Team · <a href='https://lteam.ru'>lteam.ru</a> · <a href='https://github.com/aslambda-core/deal-lang'>GitHub</a> · <a href='https://gitflic.ru/project/as_lambda/deal-lang'>GitFlic</a></footer>
 </body>

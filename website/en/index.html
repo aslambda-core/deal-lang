@@ -23,10 +23,10 @@
 <h1>DEAL</h1>
 <p class="de-podzagolovok">DEAL is a programming language built around contracts. You can specify conditions, examples and expected errors. DEAL stores programs as trees and runs the examples to check their behavior.</p>
 <div class="de-metki">
-<span class="de-metka">canonical AST — single source of truth</span>
-<span class="de-metka">projection is printed, never written</span>
-<span class="de-metka">witnesses instead of faith</span>
-<span class="de-metka">refusals are always verbal</span>
+<span class="de-metka">JSON syntax tree</span>
+<span class="de-metka">Readable syntax</span>
+<span class="de-metka">Executable examples</span>
+<span class="de-metka">Named errors</span>
 </div>
 <div class="de-knopki">
 <a class="de-knopka de-knopka-glavnaya" href="challenge.html">Catch a rounding error →</a>
@@ -39,8 +39,8 @@
 
 <hr>
 
-<h2>Example in 60 seconds</h2>
-<p>A human reads the projection — a deterministic print of the AST, one form for everyone:</p>
+<h2>How DEAL calculates a unit price</h2>
+<p>The first deal divides two numbers. If the divisor is zero, it returns a named error. The second calls the first and rounds the unit price to two decimal places.</p>
 <div class="de-para">
 <pre><code>сделка деление(а: число, б: число) -&gt; число
   тело:
@@ -138,70 +138,28 @@
  ]
 }</code></pre>
 </div>
-<p>Left — the projection (readable view); right — the canonical AST (stored in the
-<code>.deal</code> file, the single source of truth). The AI works through
-<strong>transformations</strong>, not text: introduce-deal → add-case → replace-body;
-every step is either judged by the machine or refused verbally. In this chain there
-is <strong>nowhere to type</strong> “looks about right”.</p>
-<div class="de-primechanie"><p>The keywords and field names are Russian <em>by canon</em>:
-the language fixes one spelling of every construct, and these are it — the AST is
-the single source of truth, the projection is its deterministic print. The keyword
-set is documented in full in the Syntax section; the semantics tables below read it
-into English.</p></div>
-
+<p>The first block is a projection, a readable view generated from the program tree. The second shows an excerpt of the JSON tree stored in a <code>.deal</code> file. To run the complete program, choose the price example in the <a href="docs.html#de-ploshadka">playground</a>.</p>
 <hr>
-
-<h2>The compiler — eight stages</h2>
-<pre><code> AI transformation (an atomic AST operation)
-     |
-     v
-[1] FORM         — the operation comes from the closed set, fields complete
-[2] COMPLETENESS — the contract is full: name/inputs/body/witness
-[3] FEASIBILITY  — calls exist, fields declared before use
-[4] WITNESS RUN  — the VM drives the cases, including hidden edges
-[5] SERIAL HASH  — deterministic AST serialization -> sha256
-[6] CHRONICLE    — before->after (history cannot be shortened)
-[7] REGISTRY     — who submitted, when, what was refused
-[8] ISSUE        — component + projection + court protocol</code></pre>
-<p>Every refusal is verbal: <code>{stage, culprit, cause, what_to_fix}</code>.
-The AI fixes itself by the words, without a human.</p>
-
-<hr>
-
-<h2>Properties — each with a mechanism</h2>
+<h2>The eight compiler stages</h2>
+<ol>
+<li>Read the file and check its structure</li>
+<li>Check each deal’s name, inputs, body and examples</li>
+<li>Validate operations, calls and variable references</li>
+<li>Run examples and boundary checks</li>
+<li>Compute the SHA-256 hash of the serialized tree</li>
+<li>Record changes in the history log</li>
+<li>Update the build registry</li>
+<li>Return the component, projection and report</li>
+</ol>
+<h2>What you can verify</h2>
 <div class="de-plitki">
-<div class="de-plitka"><h3>Decompilation always, losslessly</h3>
-<p>The DEAL source is the AST; “to decompile” means “to print”. Lose the
-projection — it reprints in seconds.</p></div>
-<div class="de-plitka"><h3>Canon</h3>
-<p>One spelling, one encoding (utf-8), one form of every construct — the
-classic disease of “two judges, two encodings” disappears by construction.</p></div>
-<div class="de-plitka"><h3>Address = hash of the contract</h3>
-<p>Components recognise each other by content, not paths. Loose dependencies
-are impossible.</p></div>
-<div class="de-plitka"><h3>Chronicle in the runtime</h3>
-<p>Every transformation is recorded as before→after; history cannot be shortened.</p></div>
-<div class="de-plitka"><h3>Verdicts are machine-made</h3>
-<p>A witness verdict is always computed — cases executed in a sandbox — never read.</p></div>
-<div class="de-plitka"><h3>Refusals are always verbal</h3>
-<p>Culprit, cause, what to fix — at every stage, no silent voids.</p></div>
-<div class="de-plitka"><h3>Export modes</h3>
-<p>Transparent .deal or native binary without the AST — per component; the AST
-always stays with the owner.</p></div>
+<div class="de-plitka"><h3>Dependencies</h3><p>The compiler checks imported files against their expected hashes. After a dependency changes, review it and update its hash.</p></div>
+<div class="de-plitka"><h3>Examples</h3><p>Each witness pairs inputs with an expected value or a named error. A new input can expose a mistake even when all existing examples pass.</p></div>
+<div class="de-plitka"><h3>Diagnostics</h3><p>When the compiler rejects a program, it identifies the stage, the offending construct, the cause and a possible fix.</p></div>
+<div class="de-plitka"><h3>History</h3><p>Full builds record program hashes. Each entry links to its predecessor. The compiler checks the latest entry against a local checkpoint.</p></div>
 </div>
-
 <hr>
-
-<h2>Status — a live pilot</h2>
-<p>The language is not just designed — it runs. The pilot closed stages 0–3
-(Python VM → <strong>DEAL→DEAL self-compilation</strong>, byte-for-byte against a
-golden corpus) and is running stage 4: <strong>the x86-64 emitter is itself written
-in DEAL</strong>. The numbers are honest in both directions: on three independent
-20M-element kernels DEAL-native is faster than Rust on one (×0.83) and slower on
-two (×1.7–2.5); the 81.92M-element reduction is ×1350+ faster than a pure Python
-loop (×1.56 vs Rust). The native backend is not published — pilot figures, the
-methodology is named in the <a href="benchmark.html">benchmark</a>. The compiler,
-VM and components are in <a href="download.html">Download</a> — runnable by hand.</p>
+<h2>Available in v0.10.1</h2><p>The <a href="download.html">package</a> includes the compiler, Python VM, standard library and an experimental C generator for a subset of DEAL. See the <a href="benchmark.html">benchmarks</a> for test conditions and limitations.</p>
 </main>
 <footer class="de-podval">DEAL — the language of contracts · © 2026 L-Team · <a href='https://lteam.ru'>lteam.ru</a> · <a href='https://github.com/aslambda-core/deal-lang'>GitHub</a> · <a href='https://gitflic.ru/project/as_lambda/deal-lang'>GitFlic</a></footer>
 </body>

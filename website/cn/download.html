@@ -4,48 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>下载 — DEAL</title>
-<meta name="description" content="DEAL: a contract-first programming language for AI-authored code — canonical AST, printed projections, machine-judged witnesses.">
+<meta name="description" content="DEAL 编译器和 Python 虚拟机，版本 v0.10.1。">
 <link rel="stylesheet" href="../stil.css">
 </head>
 <body>
-<nav class="de-shapka"><a href="../index.html" class="de-logotip">DEAL</a><a href="../index.html">首页</a><a href="../docs.html">语法</a><a href="../benchmark.html">基准测试</a><a href="../download.html">下载</a><a href="../releases.html">发布</a><span class="de-yazyki"><a href="../index.html" class="">RU</a><a href="../en/index.html" class="">EN</a><a href="index.html" class="de-aktivnyy">CN</a></span></nav><main class="de-list">
+<nav class="de-shapka"><a href="index.html" class="de-logotip">DEAL</a><a href="index.html">首页</a><a href="docs.html">语法</a><a href="benchmark.html">基准测试</a><a href="download.html">下载</a><a href="releases.html">发布</a><span class="de-yazyki"><a href="../download.html" hreflang="ru">RU</a><a href="../en/download.html" hreflang="en">EN</a><a href="download.html" hreflang="zh-Hans" class="de-aktivnyy" aria-current="page">CN</a></span></nav><main class="de-list">
 <h1>下载</h1>
-<h2>编译器与 VM —— v0.10.1 包</h2>
-<p>纯 Python，仅标准库，零依赖。沿革：v0.1.1 —— 架子边界、JSON 拒绝、固定件；
-v0.1.2 —— 第二轮（<a href="docs.html">§8.2</a>）；v0.1.3 —— 第三轮
-（<a href="docs.html">§8.3</a>）：菱形导入、Decimal 上下文、编年史哈希链、
-代码生成燃料、后端差分 300/300；v0.2.0 —— 提速：见证判定缓存 ×70、<code>--parall</code>；v0.2.1 —— 带校验的缓存：HMAC 签名 + 选择性重执行（<code>--kesh-proba</code>），带头部锚点的编年史，诚实的边界探测；v0.3.0 —— 项目构建：<code>--собрать-проект</code>，写入的哨兵锁；v0.4.0 —— 转换协议：AI 提议，编译器原子裁决。</p>
-<p>v0.4.1 —— 项目级转换：重命名并迁移调用者（导入哈希的拓扑级联），合并交易（全项目联结），复制组件；裁决在未来树的台架上运行，不变差带名称移栽。</p>
-<p>v0.4.2 —— 沿缝拆分：交易被切成头（用原语构建的活变量字典）和尾（调用 + 解包 + 缝之后的块）；见证被机械蒸馏 —— 值和拒绝都诚实地过缝。</p>
-<p>v0.5.0 —— канон-честное покрытие ветвей/циклов：<code>--покрытие</code> —— совет с каналами «если»-то/иначе и «для»-0/≥1 витков；строгость —— <code>--покрытие-отказ</code> с порогом。</p>
-<p>v0.6.0 —— стандартная библиотека：4 файла，9 сделок，все чистые；версия std = версия пакета，ввоз по хешу。</p>
-<p>v0.7.0 —— дифференциальный корпус deal.js↔питон：318 кейсов публичной регресс-сетки，318/318 —— расхождений 0；веб-интерпретатор вылечен до канона пилота。</p>
-<p>v0.8.0 —— кроссплатформенность：байт-замок msvcrt/fcntl（блокирующий Linux-баг найден аудитом），DEAL_REZHIM/--режим，skorost/bench.py，deal.js в пакете，CI на три ОС。</p>
-<p>v0.9.0 —— единый канон топлива：шаг = оператор тела DEAL во всех трёх путях；fib(28) больше не отказывает «топливом» на байткоде。</p>
-<p>v0.10.0 —— мемоизация чистых сделок（топливо-нейтральная，×4837 по стене на fib(30)），канон-дыры закрыты，натив-прототип C-эмиссией с гейтами завершения。</p>
-<p>v0.10.1 —— CI-огни починены（красный с v0.9.0）：натив-гейт «ВМ == C» меряется систематически；гейт 4 «присвоение до чтения» натива。</p>
+<h2>DEAL 编译器和 Python 虚拟机，版本 v0.10.1。</h2>
 <p><a class="de-knopka de-knopka-glavnaya"
 href="https://github.com/aslambda-core/deal-lang/releases/download/v0.10.1/deal-lang-v0.10.1.zip">deal-lang-v0.10.1.zip</a>
 （约 141 KB）</p>
 <p style="color:#87929b;font-size:13px">sha256:
 <code>c02d59e360739b3f282253b836f7d658ec0397bb56d708cbe01177917851e4a9</code></p>
 <h3>如何运行</h3>
+<p>解压后在软件包目录中打开终端。以下示例只需要 Python 3.10 或更高版本及其标准库。</p>
+<p>若要在同一 Python 进程中比较多个程序，请在启动前设置 <code>DEAL_MEMO=0</code>。v0.10.1 的虚拟机可能复用前一个程序的结果。</p>
 <pre><code># Python 3.10+，在包目录内：
 python deal/kompilyator.py komponenty/cena_za_ednicu.deal
 python deal/kompilyator.py komponenty/faktorial.deal
-python deal/kompilyator.py komponenty/schetchik_podhodov.deal</code></pre>
-<p>编译器打印序列哈希与每笔交易的裁决；每次拒绝都以言语表述：阶段、责任者、
-原因、如何修正。</p>
+python deal/kompilyator.py komponenty/schetchik_podhodov.deal</code></pre><p>编译器会显示程序的哈希值及各函数的测试结果。文件格式见<a href="docs.html">语法说明</a>。</p>
 <h2>源码</h2>
 <ul>
 <li><a href="https://github.com/aslambda-core/deal-lang">GitHub: aslambda-core/deal-lang</a></li>
 <li><a href="https://gitflic.ru/project/as_lambda/deal-lang">GitFlic: as_lambda/deal-lang</a></li>
 </ul>
-<h2>网页解释器</h2>
-<p>规范直接在浏览器中执行——<a href="docs.html#de-ploshadka">语法页上的沙场</a>：
-示例（带分币的除法、含隐藏边界的阶乘、架子上的计数器）以与 Python VM 相同的语义运行。</p>
-<div class="de-primechanie"><p>诚实的试点备注：跨文件哈希导入与后置条件由完整
-编译器处理；网页解释器执行自足文件。包的边界在其 README 中言明。</p></div>
+<p>在<a href="docs.html#de-ploshadka">浏览器</a>中试运行单价、阶乘和计数器示例。请使用完整的单文件 JSON 程序。跨文件导入需要 Python 编译器。<a href="releases.html">其他版本</a></p>
 </main>
 <footer class="de-podval">DEAL — 合约语言 · © 2026 L-Team · <a href='https://lteam.ru'>lteam.ru</a> · <a href='https://github.com/aslambda-core/deal-lang'>GitHub</a> · <a href='https://gitflic.ru/project/as_lambda/deal-lang'>GitFlic</a></footer>
 </body>

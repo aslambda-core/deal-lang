@@ -4,57 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Загрузки — DEAL</title>
-<meta name="description" content="DEAL: a contract-first programming language for AI-authored code — canonical AST, printed projections, machine-judged witnesses.">
+<meta name="description" content="Компилятор DEAL и виртуальная машина на Python. Пакет v0.10.1.">
 <link rel="stylesheet" href="stil.css">
 </head>
 <body>
-<nav class="de-shapka"><a href="index.html" class="de-logotip">DEAL</a><a href="index.html">Главная</a><a href="docs.html">Синтаксис</a><a href="benchmark.html">Бенчмарк</a><a href="download.html">Загрузки</a><a href="releases.html">Релизы</a><span class="de-yazyki"><a href="index.html" class="de-aktivnyy">RU</a><a href="en/index.html" class="">EN</a><a href="../cn/index.html" class="">CN</a></span></nav><main class="de-list">
+<nav class="de-shapka"><a href="index.html" class="de-logotip">DEAL</a><a href="index.html">Главная</a><a href="docs.html">Синтаксис</a><a href="benchmark.html">Бенчмарк</a><a href="download.html">Загрузки</a><a href="releases.html">Релизы</a><span class="de-yazyki"><a href="download.html" hreflang="ru" class="de-aktivnyy" aria-current="page">RU</a><a href="en/download.html" hreflang="en">EN</a><a href="cn/download.html" hreflang="zh-Hans">CN</a></span></nav><main class="de-list">
 <h1>Загрузки</h1>
-<h2>Компилятор и ВМ — пакет v0.10.1</h2>
-<p>Чистый Python, стандартная библиотека, без зависимостей. История: v0.1.1 —
-граница полки, отказы JSON-ом, фикстуры; v0.1.2 — второй раунд
-(<a href="docs.html">§8.2</a>); v0.1.3 — третий раунд
-(<a href="docs.html">§8.3</a>): ромб-импорт, Decimal-контекст, хеш-цепочка
-летописи, топливо в кодогене, дифференциал бэкендов 300/300;
-v0.2.0 — скорость: кеш вердиктов ×70, <code>--parall</code>;
-v0.2.1 — кеш с проверкой: HMAC-подпись + выборочное переисполнение
-(<code>--kesh-proba</code>), летопись с якорем головы, честные краевые
-пробы; v0.3.0 — сборка проекта: <code>--собрать-проект</code>, сторож-
-замок записей; v0.4.0 — протокол превращений: ИИ подаёт, компилятор судит
-атомарно.</p>
-<p>v0.4.1 — проектные превращения: переименовать-с-переносом-зовущих (каскад хешей ввозов топологически), влить-сделки (узы по проекту), удвоить-компонент; суд — на стенде будущего дерева, не-ухудшение с пересадкой имён.</p>
-<p>v0.4.2 — расколоть-по-шву: сделка режется на голову (словарь живых переменных через примитивники) и хвост (зов + распаковка + блок после шва); свидетели перегоняются механически — значение и отказ едут через шов честно.</p>
-<p>v0.5.0 — покрытие ветвей/циклов канон-честно: <code>--покрытие</code> — совет с каналами «если»-то/иначе и «для»-0/≥1 витков, строгость — <code>--покрытие-отказ</code> с порогом.</p>
-<p>v0.6.0 — std-библиотека: 4 файла, 9 сделок, все чистые; версия std = версия пакета, ввоз по хешу.</p>
-<p>v0.7.0 — дифференциал-корпус deal.js↔питон: 318 кейсов публичной регресс-сетки, 318/318 — расхождений 0; веб-интерпретатор вылечен до канона пилота.</p>
-<p>v0.8.0 — кроссплатформенность: байт-замок msvcrt/fcntl (Linux-баг блокирующий — найден аудитом), DEAL_REZHIM/--режим, skorost/bench.py, deal.js в пакете, CI на три ОС.</p>
-<p>v0.9.0 — единый канон топлива: шаг = оператор тела DEAL во всех трёх путях; fib(28) больше не отказывает «топливом» на байткоде.</p>
-<p>v0.10.0 — мемоизация чистых сделок (топливо-нейтральная, ×4837 по стене на fib(30)), канон-дыры закрыты, натив-прототип C-эмиссией с гейтами завершения.</p>
-<p>v0.10.1 — CI-огни починены (красный с v0.9.0): натив-гейт «ВМ == C» меряется систематически; гейт 4 «присвоение до чтения» натива.</p>
+<h2>Компилятор DEAL и виртуальная машина на Python. Пакет v0.10.1.</h2>
 <p><a class="de-knopka de-knopka-glavnaya"
 href="https://github.com/aslambda-core/deal-lang/releases/download/v0.10.1/deal-lang-v0.10.1.zip">deal-lang-v0.10.1.zip</a>
 (≈141 КБ)</p>
 <p style="color:#87929b;font-size:13px">sha256:
 <code>c02d59e360739b3f282253b836f7d658ec0397bb56d708cbe01177917851e4a9</code></p>
 <h3>Как запустить</h3>
+<p>Распакуйте архив и откройте терминал в каталоге пакета. Для этих примеров достаточно Python 3.10 или новее и стандартной библиотеки.</p>
+<p>При сравнении разных программ в одном процессе Python задайте <code>DEAL_MEMO=0</code> до запуска. В v0.10.1 ВМ может повторно использовать результат предыдущей программы.</p>
 <pre><code># Python 3.10+, из папки пакета:
 python deal/kompilyator.py komponenty/cena_za_ednicu.deal
 python deal/kompilyator.py komponenty/faktorial.deal
-python deal/kompilyator.py komponenty/schetchik_podhodov.deal</code></pre>
-<p>Компилятор печатает серийный хеш и вердикт по каждой сделке; каждый отказ —
-словами: стадия, виновник, причина, что править.</p>
+python deal/kompilyator.py komponenty/schetchik_podhodov.deal</code></pre><p>Компилятор выводит хеш программы и результат проверок каждой сделки. Описание формата см. в разделе <a href="docs.html">Синтаксис</a>.</p>
 <h2>Исходники</h2>
 <ul>
 <li><a href="https://github.com/aslambda-core/deal-lang">GitHub: aslambda-core/deal-lang</a></li>
 <li><a href="https://gitflic.ru/project/as_lambda/deal-lang">GitFlic: as_lambda/deal-lang</a></li>
 </ul>
-<h2>Веб-интерпретатор</h2>
-<p>Канон исполняется прямо в браузере — <a href="docs.html#de-ploshadka">площадка на
-странице синтаксиса</a>: примеры (деление с копейками, факториал со скрытыми краями,
-счётчик на полке) исполняются той же семантикой, что у питон-ВМ.</p>
-<div class="de-primechanie"><p>Пилотная пометка честности: ввозы компонентов по хешу
-между файлами и постусловия исполняются полным компилятором; веб-интерпретатор
-берёт самодостаточные файлы. Границы пакета названы в его README.</p></div>
+<p>В <a href="docs.html#de-ploshadka">браузере</a> можно запустить расчёт цены, факториал и счётчик. Для запуска нужен полный JSON из одного файла. Зависимости между файлами проверяет компилятор Python. <a href="releases.html">Другие версии</a></p>
 </main>
 <footer class="de-podval">DEAL — язык договоров · © 2026 L-Team · <a href='https://lteam.ru'>lteam.ru</a> · <a href='https://github.com/aslambda-core/deal-lang'>GitHub</a> · <a href='https://gitflic.ru/project/as_lambda/deal-lang'>GitFlic</a></footer>
 </body>

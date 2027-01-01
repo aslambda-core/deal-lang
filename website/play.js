@@ -1,5 +1,4 @@
-/* play.js — площадка веб-интерпретатора: примеры, исполнение, свод свидетелей.
- * Примеры — живые компоненты пилота (verифицированы и питон-компилятором, и этой ВМ). */
+/* Run a self-contained DEAL example in the browser. */
 (function () {
   "use strict";
 
@@ -7,23 +6,23 @@
   var YA = document.documentElement.lang || "ru";
   var NAZVANIYA = {
     ru: { pusk: "Исполнить", sbros: "Сбросить", primer: "Пример",
-          svod: "Свод свидетелей", oshibka: "Отказ исполнения",
-          zelenaya: "зелёная", krasnaya: "КРАСНАЯ",
-          kasey: "кейс", ozhidali: "ожидали", poluchili: "получили", itog: "итог",
-          daet: "«даёт»", prinyato: "принято",
-          zamechanie: "Полка в браузере — память вкладки (не файлы); исполняются самодостаточные файлы (ввозы по хешу — в полном компиляторе)." },
+          svod: "Результаты проверок", oshibka: "Отказ при выполнении",
+          zelenaya: "проверки пройдены", krasnaya: "есть расхождения",
+          kasey: "пров.", ozhidali: "Ожидалось", poluchili: "Получено", itog: "Результат",
+          daet: "Постусловие", prinyato: "совпало",
+          zamechanie: "Данные хранятся в памяти вкладки. Для программы из нескольких файлов используйте компилятор Python." },
     en: { pusk: "Run", sbros: "Reset", primer: "Example",
-          svod: "Witness report", oshibka: "Execution refusal",
-          zelenaya: "green", krasnaya: "RED",
-          kasey: "case", ozhidali: "expected", poluchili: "got", itog: "verdict",
-          daet: "“ensures”", prinyato: "passed",
-          zamechanie: "The shelf in the browser is tab memory (not files); self-contained files are executed (hash imports live in the full compiler)." },
+          svod: "Test results", oshibka: "Execution error",
+          zelenaya: "passed", krasnaya: "failed",
+          kasey: "tests", ozhidali: "Expected", poluchili: "Actual", itog: "Result",
+          daet: "Postcondition", prinyato: "passed",
+          zamechanie: "The browser keeps state in this tab. Use the Python compiler for programs that import other files." },
     cn: { pusk: "运行", sbros: "重置", primer: "示例",
-          svod: "见证报告", oshibka: "执行拒绝",
+          svod: "测试结果", oshibka: "运行错误",
           zelenaya: "通过", krasnaya: "未通过",
-          kasey: "用例", ozhidali: "期望", poluchili: "得到", itog: "结论",
-          daet: "“ensures”", prinyato: "通过",
-          zamechanie: "浏览器中的“架子”是标签页内存（非文件）；仅执行自足文件（跨文件哈希导入请用完整编译器）。" }
+          kasey: "个用例", ozhidali: "预期值", poluchili: "实际值", itog: "结果",
+          daet: "后置条件", prinyato: "通过",
+          zamechanie: "状态保存在当前标签页的内存中。如需导入其他文件，请使用 Python 编译器。" }
   };
   var T = NAZVANIYA[YA] || NAZVANIYA.ru;
 

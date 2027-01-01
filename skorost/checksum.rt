@@ -1,0 +1,22 @@
+#![dialect(Rust)]
+
+// Process benchmark: argv[1] is the number of items, stdout is the checksum.
+fn main() {
+    let mut args = std::env::args();
+    let _program = args.next();
+    let input = args.next().unwrap();
+    let mut n: u64 = 0;
+    for b in input.as_bytes() {
+        let digit = *b;
+        assert!(digit >= b'0' && digit <= b'9');
+        n = n * 10 + (digit - b'0') as u64;
+        assert!(n <= 20000);
+    }
+    let mut total: u64 = 0;
+    let mut i: u64 = 0;
+    while i < n {
+        total += i % 7;
+        i += 1;
+    }
+    println!("{}", total);
+}

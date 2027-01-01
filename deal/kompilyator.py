@@ -13,7 +13,7 @@ import os
 import sys
 import time
 
-# [v0.2.0, мина 3.14: каталог deal/ в sys.path затенял stdlib ast (наш
+# [v0.2.0, ошибка импорта в Python 3.14: каталог deal/ в sys.path затенял stdlib ast (наш
 # ast.py) — цепочка concurrent.futures->logging->ast падала; каталог
 # модуля из пути убирается, пакет резолвится только через корень]
 _наш_каталог = os.path.dirname(os.path.abspath(__file__))
@@ -42,8 +42,8 @@ class Otkaz(Exception):
 KANON_OTKAZY = {"деление_на_ноль", "нарушен_договор", "полка_не_доступна",
                 "нет_договора", "нет_имени", "нет_операции", "полка_наружу",
                 "типы_не_сошлись", "за_краем", "глубина",
-                "топливо",  # [v0.1.2: канон-список выровнен с ВМ]
-                "канон_нарушен"}  # [v0.10.0: дубли ключей JSON — раунд 11]
+                "топливо",  # [v0.1.2: список отказов согласован с ВМ]
+                 "канон_нарушен"}  # С v0.10.0 отклоняются повторяющиеся ключи JSON.
 
 
 def _sdelki_fayla(ast: dict) -> dict:
@@ -51,7 +51,7 @@ def _sdelki_fayla(ast: dict) -> dict:
 
 
 def _sud_vyrazheniya(expr, imya_sdelki, izvestnye, stad, obyavleno, sdelki):
-    """Суд выражения: поле объявлено, зов существует (примитивник или сделка файла)."""
+    """Проверить объявление поля и доступность вызываемой операции или сделки."""
     op = expr.get("оп")
     if op in ("константа",):
         return
@@ -61,8 +61,8 @@ def _sud_vyrazheniya(expr, imya_sdelki, izvestnye, stad, obyavleno, sdelki):
                         "поле не объявлено во входах и не присваивалось до использования",
                         "объяви входом или присваиванием до первого использования")
         return
-    # [ступень 2: мина — ВМ исполняет и/или/не, а суд молча браковал живые
-    # выражения; найдено при постройке DEAL-двойника (sud_vypolnimost.py)]
+    # [ступень 2: ВМ исполняла и/или/не, но статическая проверка отклоняла корректные
+    # выражения. Ошибка найдена при разработке версии на DEAL (sud_vypolnimost.py)]
     if op in ("сравнение", "арифметика", "и", "или"):
         _sud_vyrazheniya(expr["лево"], imya_sdelki, izvestnye, stad, obyavleno, sdelki)
         _sud_vyrazheniya(expr["право"], imya_sdelki, izvestnye, stad, obyavleno, sdelki)
@@ -90,7 +90,7 @@ def _sud_vyrazheniya(expr, imya_sdelki, izvestnye, stad, obyavleno, sdelki):
 
 
 def _proverit_telo(telo, imya_sdelki, izvestnye, stad, obyavleno, sdelki):
-    """Статический суд тела: зовы резолвятся, стой — в отказах, поля объявлялись ДО использования."""
+    """Проверить вызовы, допустимые отказы «стой» и объявление полей до использования."""
     for st in telo:
         op = st.get("оп")
         if op == "присваивание":
@@ -121,7 +121,7 @@ def _proverit_telo(telo, imya_sdelki, izvestnye, stad, obyavleno, sdelki):
 
 
 def stadija_1_2(ast: dict):
-    """Прим + полнота (стадия 1 судит и ФОРМУ ввозов)."""
+    """Проверка формы файла, ввозов и полноты сделок."""
     if not isinstance(ast, dict) or "сделки" not in ast:
         raise Otkaz(1, "файл", "нет ключа «сделки» — это не .deal AST",
                     "верни JSON с ключом «сделки»")
@@ -237,7 +237,7 @@ def stadija_4(ast: dict, sdelki=None, parall: bool = False, kesh: bool = True,
 
     Для каждого числового входа компилятор подставляет край 0 и край
     1 000 000: сделка обязана ответить каноническим отказом (названным
-    в договоре) либо осмысленным числом — непредсказуемый крах красит
+    в договоре) либо осмысленным числом — необработанная ошибка отклоняет
     сделку [урок заданника: края обязательны в обеих половинах].
 
     [v0.2.0: вердикты чистых сделок кешируются в .deal_kesh/;
@@ -321,7 +321,7 @@ def stadija_4(ast: dict, sdelki=None, parall: bool = False, kesh: bool = True,
         vhody = s.get("входы", [])
         chislennye = [v["имя"] for v in vhody if v.get("тип") == "число"]
         # [v0.2.1] нечисловые входы в пробе не выбрасываются: значение —
-        # из собственного кейса сделки (кейсы зелёной сделки удовлетворяют
+        # из собственного кейса сделки (примеры прошедшей проверку сделки удовлетворяют
         # её требует), без кейса — нуль типа
         ne_chislennye = [v for v in vhody if v.get("тип") != "число"]
         nuli_tipov = {"строка": "", "список": [], "словарь": {}, "статус": False,
@@ -347,7 +347,7 @@ def stadija_4(ast: dict, sdelki=None, parall: bool = False, kesh: bool = True,
                         ok_treb = False  # требует не взялся на пробном env — край отсечён
                     if not ok_treb:
                         continue  # требует отсёк край — канонический отказ нарушен_договор
-                # [v0.2.0, мина: проба края наследовала счётчик топлива после
+                # [v0.2.0, ошибка: проба края наследовала счётчик топлива после
                 # свидетелей — вердикт зависел от порядка прогонов; дисциплина
                 # ВМ «топливо сбрасывается на каждом кейсе» распространена на
                 # пробы — вердикт пробы сам за себя]
@@ -473,7 +473,7 @@ if __name__ == "__main__":
             del argv[i]
         else:
             i += 1
-    # [v0.8.0, раунд 9 QWEN] рубильник пути исполнения без правки кода
+    # С v0.8.0 режим исполнения можно выбрать при запуске.
     rezhim = None
     i = 0
     while i < len(argv):
@@ -518,7 +518,7 @@ if __name__ == "__main__":
                 itog = prevrashenie.primenit_zapros(zapros, kto="ruki",
                                                     kesh=kesh,
                                                     kesh_proba=kesh_proba)
-        except Exception as otk:   # [мина v0.3.0] суд по словам, не по классу
+        except Exception as otk:   # [ошибка v0.3.0] определяем тип ошибки по сообщению
             if not hasattr(otk, "stad"):
                 raise
             print(json.dumps({"стадия": otk.stad, "виновник": otk.vinovnik,
@@ -543,10 +543,10 @@ if __name__ == "__main__":
             svod = proekt.sobrat_proekt(papka, parall=parall, kesh=kesh,
                                         kesh_proba=kesh_proba)
         except Exception as otk:
-            # [мина v0.3.0] скрипт живёт как __main__, а proekt импортирует
+            # [ошибка v0.3.0] скрипт живёт как __main__, а proekt импортирует
             # deal.kompilyator ВТОРОЙ копией — её Otkaz другого класса,
             # except по классу не ловит. Судим по словам (stad/vinovnik есть
-            # — отказ компилятора словами; нет — честно роняем дальше).
+            # — отказ компилятора словами; нет — передаём исключение вызывающему коду).
             if not hasattr(otk, "stad"):
                 raise
             print(json.dumps({"стадия": otk.stad, "виновник": otk.vinovnik,
@@ -555,9 +555,9 @@ if __name__ == "__main__":
             raise SystemExit(1)
         print(json.dumps(svod, ensure_ascii=False))
         raise SystemExit(0 if not svod.get("отказы_список") else 1)
-    # [v0.5.0, №11] покрытие ветвей/циклов канон-честно — механика в
+    # [v0.5.0, №11] покрытие ветвей/циклов по фактическим трассам исполнения — механика в
     # deal/pokrytie.py (норма 600); СОВЕТ по умолчанию, строгость флагом
-    # [v0.6.0, мина №12: --покрытие-отказ без --покрытия молча проходил
+    # [v0.6.0, ошибка №12: --покрытие-отказ без --покрытия молча проходил
     # ОБЫЧНУЮ компиляцию (код 0) — ловушка для ИИ-зовущего]
     if ("--покрытие-отказ" in argv or "--покрытие-порог" in argv
             or any(a.startswith("--покрытие-порог=") for a in argv)) \
