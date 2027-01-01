@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which test catches the rounding error? · DEAL</title>
+<meta name="description" content="Two versions of a price calculation pass five tests. Choose a sixth and compare their answers with the DEAL interpreter in your browser.">
+<link rel="canonical" href="https://deal-lang.lteam.ru/en/challenge.html">
+<link rel="alternate" hreflang="ru" href="https://deal-lang.lteam.ru/challenge.html">
+<link rel="alternate" hreflang="en" href="https://deal-lang.lteam.ru/en/challenge.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://deal-lang.lteam.ru/cn/challenge.html">
+<link rel="alternate" hreflang="x-default" href="https://deal-lang.lteam.ru/challenge.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DEAL">
+<meta property="og:title" content="Which test catches the rounding error? · DEAL">
+<meta property="og:description" content="Two versions of a price calculation pass five tests. Choose a sixth and compare their answers with the DEAL interpreter in your browser.">
+<meta property="og:url" content="https://deal-lang.lteam.ru/en/challenge.html">
+<link rel="stylesheet" href="../challenge.css">
+<script defer src="../deal.js"></script>
+<script defer src="../primery.js"></script>
+<script defer src="../challenge.js"></script>
+</head>
+<body>
+<nav><a class="brand" href="index.html">DEAL</a><a href="index.html">Home</a>
+<div class="languages" role="group" aria-label="Language"><a href="../challenge.html" hreflang="ru">RU</a><a href="challenge.html" hreflang="en" class="de-aktivnyy" aria-current="page">EN</a><a href="../cn/challenge.html" hreflang="zh-Hans">CN</a></div></nav>
+<main>
+<header>
+<div class="kicker">Browser challenge</div>
+<h1>Which test catches the rounding error?</h1>
+<p class="lead">Split a total equally among a group. The contract says to round each share to two decimal places. Both versions pass all five original tests.</p>
+</header>
+<noscript>Enable JavaScript to run this example.</noscript>
+<section class="variants" aria-label="Original tests"><article>
+<h2>A · As specified</h2>
+<code>round(price, <mark>2</mark>)</code>
+<div class="score">Original tests <strong class="tag" id="base-a">—</strong></div>
+</article><article>
+<h2>B · With a bug</h2>
+<code>round(price, <mark>1</mark>)</code>
+<div class="score">Original tests <strong class="tag" id="base-b">—</strong></div>
+</article></section>
+<fieldset><legend>Choose a sixth test</legend><div class="choices"><button type="button" class="choice" data-case="100000/4" aria-pressed="false" disabled>100000 ÷ 4</button>
+<button type="button" class="choice" data-case="100/3" aria-pressed="false" disabled>100 ÷ 3</button>
+<button type="button" class="choice" data-case="0/4" aria-pressed="false" disabled>0 ÷ 4</button></div></fieldset>
+<form id="custom-form" autocomplete="off" novalidate aria-labelledby="custom-title">
+<h2 id="custom-title">Or write your own test</h2>
+<p id="custom-tip">Try dividing 7 by 8. Round to two decimal places. If the third decimal digit is 5, round up.</p>
+<div class="example-fields">
+<label for="amount">Total amount<input id="amount" type="text" inputmode="numeric" placeholder="7" required aria-describedby="custom-privacy input-error"></label>
+<label for="people">People<input id="people" type="text" inputmode="numeric" placeholder="8" required aria-describedby="custom-privacy input-error"></label>
+<label for="price">Expected price<input id="price" type="text" inputmode="decimal" required aria-describedby="custom-privacy input-error"></label>
+<button id="check-example" type="submit" disabled>Run test</button>
+</div>
+<p id="custom-privacy">The test runs in your browser. Use up to 13 digits before the decimal point. Prices accept a dot or a comma.</p>
+<p id="input-error" role="alert"></p>
+</form>
+<section id="result" data-state="ready" aria-live="polite" aria-atomic="true">
+<div class="row"><h2 id="result-title">Will the answers match?</h2><span id="expected"></span></div>
+<div class="numbers" id="outcomes" hidden><div><output id="value-a" aria-label="A">—</output><span class="score">A · Tests passed <strong id="score-a">—</strong></span></div><div><output id="value-b" aria-label="B">—</output><span class="score">B · Tests passed <strong id="score-b">—</strong></span></div></div>
+<p id="comment">Pick an example. The interpreter will add it to the original tests and run both versions.</p>
+<div id="example-actions" hidden>
+<div class="actions">
+<button type="button" id="copy-example">Copy example</button>
+<a href="https://github.com/aslambda-core/deal-lang/issues/1" target="_blank" rel="noopener noreferrer">Discuss on GitHub #1 ↗</a>
+</div>
+<p id="copy-status" role="status"></p>
+<textarea id="example-text" rows="4" aria-label="Copy example" readonly hidden></textarea>
+</div>
+</section>
+<div class="actions">
+<button type="button" id="reset">↺ Try again</button>
+<button type="button" id="share">Copy link</button>
+<a id="telegram" href="https://t.me/share/url?url=https%3A%2F%2Fdeal-lang.lteam.ru%2Fen%2Fchallenge.html&amp;text=Which%20test%20catches%20the%20rounding%20error%3F" target="_blank" rel="noopener noreferrer"
+   style="color:var(--gold);border:1px solid #938366;border-radius:10px;padding:10px 16px;text-decoration:none">Share on Telegram ↗</a>
+<span id="share-status" role="status"></span></div>
+<input id="share-url" aria-label="Copy link" readonly hidden>
+<footer>
+<h2>What does DEAL check?</h2><p>In DEAL, an example that specifies a result or an expected error is called a witness. This file has two division tests and three price tests. Passing them does not establish correctness for all inputs.</p>
+<h2>Have a counterexample?</h2><p>Share it through the project repository. Include the input, the expected answer and the actual result.</p>
+<p><a id="suggest" href="https://github.com/aslambda-core/deal-lang/issues/1" target="_blank" rel="noopener noreferrer" style="color:var(--mint);font-weight:600">Suggest an example on GitHub ↗</a></p>
+<div class="links"><a href="https://github.com/aslambda-core/deal-lang">GitHub ↗</a><a href="https://gitflic.ru/project/as_lambda/deal-lang">GitFlic ↗</a></div>
+</footer></main>
+<script type="application/json" id="language-data">{"wait": "Will the answers match?", "hint": "Pick an example. The interpreter will add it to the original tests and run both versions.", "got": "You caught the bug", "explain": "Dividing 100 by 3 gives a repeating decimal. Version B drops three hundredths. The new test tells the two versions apart.", "miss": "Both versions pass", "again": "The result is a whole number. Rounding to one or two decimal places leaves it unchanged. Try another example.", "expected": "Expected", "error": "The example could not run. Reload this page and check that JavaScript is enabled.", "copied": "Link copied", "manual": "Copy the link from the field below."}</script>
+<script type="application/json" id="custom-language">{"title": "Or write your own test", "tip": "Try dividing 7 by 8. Round to two decimal places. If the third decimal digit is 5, round up.", "amount": "Total amount", "people": "People", "price": "Expected price", "submit": "Run test", "copy": "Copy example", "privacy": "The test runs in your browser. Use up to 13 digits before the decimal point. Prices accept a dot or a comma.", "invalid": "Check your inputs", "empty": "Enter all three numbers.", "badAmount": "The amount must be a whole number from 0 to 9,999,999,999,999.", "badPeople": "The number of people must be a whole number from 1 to 9,999,999,999,999.", "badPrice": "Enter a nonnegative price with up to 13 whole digits and at most two digits after the dot or comma.", "wrong": "The expected price does not match the contract", "onlyB": "Your prediction matches B, which rounds to one decimal place. Check the result from A and try rounding to two places.", "neither": "Your prediction differs from both answers. Divide the total by the number of people and round to two decimal places, as A does.", "same": "Both versions returned the expected price. This test cannot distinguish the two rounding rules. Try another pair of numbers.", "found": "A passes your test. B fails because it rounds to one decimal place. You can now copy the example to discuss it on GitHub.", "copied": "Example copied. Paste it into a GitHub comment if you wish.", "manual": "Copy the selected text for a GitHub comment.", "post": "Discuss on GitHub #1 ↗", "total": "Total / people", "result": "Result", "expected": "Expected price"}</script>
+</body></html>

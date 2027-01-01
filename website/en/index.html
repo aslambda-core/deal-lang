@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEAL — the language of contracts</title>
+<meta name="description" content="DEAL is a programming language built around contracts. You can specify conditions, examples and expected errors. DEAL stores programs as trees and runs the examples to check their behavior.">
+<link rel="canonical" href="https://deal-lang.lteam.ru/en/">
+<link rel="alternate" hreflang="ru" href="https://deal-lang.lteam.ru/">
+<link rel="alternate" hreflang="en" href="https://deal-lang.lteam.ru/en/">
+<link rel="alternate" hreflang="zh-Hans" href="https://deal-lang.lteam.ru/cn/">
+<link rel="alternate" hreflang="x-default" href="https://deal-lang.lteam.ru/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DEAL">
+<meta property="og:title" content="DEAL — the language of contracts">
+<meta property="og:description" content="DEAL is a programming language built around contracts. You can specify conditions, examples and expected errors. DEAL stores programs as trees and runs the examples to check their behavior.">
+<meta property="og:url" content="https://deal-lang.lteam.ru/en/">
+<link rel="stylesheet" href="../stil.css">
+</head>
+<body>
+<nav class="de-shapka"><a href="index.html" class="de-logotip">DEAL</a><a href="index.html">Home</a><a href="docs.html">Syntax</a><a href="benchmark.html">Benchmark</a><a href="download.html">Download</a><a href="releases.html">Releases</a><span class="de-yazyki"><a href="../index.html" hreflang="ru">RU</a><a href="index.html" hreflang="en" class="de-aktivnyy" aria-current="page">EN</a><a href="../cn/index.html" hreflang="zh-Hans">CN</a></span></nav><main class="de-list">
+<section class="de-geroj">
+<h1>DEAL</h1>
+<p class="de-podzagolovok">DEAL is a programming language built around contracts. You can specify conditions, examples and expected errors. DEAL stores programs as trees and runs the examples to check their behavior.</p>
+<div class="de-metki">
+<span class="de-metka">canonical AST — single source of truth</span>
+<span class="de-metka">projection is printed, never written</span>
+<span class="de-metka">witnesses instead of faith</span>
+<span class="de-metka">refusals are always verbal</span>
+</div>
+<div class="de-knopki">
+<a class="de-knopka de-knopka-glavnaya" href="challenge.html">Catch a rounding error →</a>
+<a class="de-knopka de-knopka-glavnaya" href="split.html">Split every cent →</a>
+<a class="de-knopka de-knopka-glavnaya" href="docs.html">Syntax</a>
+<a class="de-knopka de-knopka-vtoraya" href="benchmark.html">Benchmark</a>
+<a class="de-knopka de-knopka-vtoraya" href="download.html">Download</a>
+</div>
+</section>
+
+<hr>
+
+<h2>Example in 60 seconds</h2>
+<p>A human reads the projection — a deterministic print of the AST, one form for everyone:</p>
+<div class="de-para">
+<pre><code>сделка деление(а: число, б: число) -&gt; число
+  тело:
+    если б == 0:
+      стой отказ деление_на_ноль
+    верни а / б
+  свидетель:
+    а=100000, б=4 -&gt; 25000.0
+    а=100000, б=0 -&gt; отказ деление_на_ноль
+
+сделка цена_за_единицу(месячный: число, человек: число) -&gt; число
+  тело:
+    цена = деление(месячный, человек)
+    верни округлено(цена, 2)
+  свидетель:
+    месячный=100000, человек=4 -&gt; 25000.0
+    месячный=100000, человек=0 -&gt; отказ деление_на_ноль
+    месячный=0, человек=4 -&gt; 0.0</code></pre>
+<pre><code>{
+ "файл": "цена_за_единицу",
+ "сделки": [
+  {
+   "имя": "деление",
+   "входы": [
+    {
+     "имя": "а",
+     "тип": "число"
+    },
+    {
+     "имя": "б",
+     "тип": "число"
+    }
+   ],
+   "выход": "число",
+   "тело": [
+    {
+     "оп": "если",
+     "условие": {
+      "оп": "сравнение",
+      "чем": "==",
+      "лево": {
+       "оп": "поле",
+       "имя": "б"
+      },
+      "право": {
+       "оп": "константа",
+       "значение": 0
+      }
+     },
+     "то": [
+      {
+       "оп": "стой",
+       "отказ": "деление_на_ноль"
+      }
+     ],
+     "иначе": []
+    },
+    {
+     "оп": "верни",
+     "что": {
+      "оп": "арифметика",
+      "чем": "/",
+      "лево": {
+       "оп": "поле",
+       "имя": "а"
+      },
+      "право": {
+       "оп": "поле",
+       "имя": "б"
+      }
+     }
+    }
+   ],
+   "свидетель": [
+    {
+     "вход": {
+      "а": 100000,
+      "б": 4
+     },
+     "выход": 25000.0
+    },
+    {
+     "вход": {
+      "а": 100000,
+      "б": 0
+     },
+     "отказ": "деление_на_ноль"
+    }
+   ]
+  },
+  {
+   "имя": "цена_за_единицу",
+   "…": "…"
+  }
+ ]
+}</code></pre>
+</div>
+<p>Left — the projection (readable view); right — the canonical AST (stored in the
+<code>.deal</code> file, the single source of truth). The AI works through
+<strong>transformations</strong>, not text: introduce-deal → add-case → replace-body;
+every step is either judged by the machine or refused verbally. In this chain there
+is <strong>nowhere to type</strong> “looks about right”.</p>
+<div class="de-primechanie"><p>The keywords and field names are Russian <em>by canon</em>:
+the language fixes one spelling of every construct, and these are it — the AST is
+the single source of truth, the projection is its deterministic print. The keyword
+set is documented in full in the Syntax section; the semantics tables below read it
+into English.</p></div>
+
+<hr>
+
+<h2>The compiler — eight stages</h2>
+<pre><code> AI transformation (an atomic AST operation)
+     |
+     v
+[1] FORM         — the operation comes from the closed set, fields complete
+[2] COMPLETENESS — the contract is full: name/inputs/body/witness
+[3] FEASIBILITY  — calls exist, fields declared before use
+[4] WITNESS RUN  — the VM drives the cases, including hidden edges
+[5] SERIAL HASH  — deterministic AST serialization -> sha256
+[6] CHRONICLE    — before->after (history cannot be shortened)
+[7] REGISTRY     — who submitted, when, what was refused
+[8] ISSUE        — component + projection + court protocol</code></pre>
+<p>Every refusal is verbal: <code>{stage, culprit, cause, what_to_fix}</code>.
+The AI fixes itself by the words, without a human.</p>
+
+<hr>
+
+<h2>Properties — each with a mechanism</h2>
+<div class="de-plitki">
+<div class="de-plitka"><h3>Decompilation always, losslessly</h3>
+<p>The DEAL source is the AST; “to decompile” means “to print”. Lose the
+projection — it reprints in seconds.</p></div>
+<div class="de-plitka"><h3>Canon</h3>
+<p>One spelling, one encoding (utf-8), one form of every construct — the
+classic disease of “two judges, two encodings” disappears by construction.</p></div>
+<div class="de-plitka"><h3>Address = hash of the contract</h3>
+<p>Components recognise each other by content, not paths. Loose dependencies
+are impossible.</p></div>
+<div class="de-plitka"><h3>Chronicle in the runtime</h3>
+<p>Every transformation is recorded as before→after; history cannot be shortened.</p></div>
+<div class="de-plitka"><h3>Verdicts are machine-made</h3>
+<p>A witness verdict is always computed — cases executed in a sandbox — never read.</p></div>
+<div class="de-plitka"><h3>Refusals are always verbal</h3>
+<p>Culprit, cause, what to fix — at every stage, no silent voids.</p></div>
+<div class="de-plitka"><h3>Export modes</h3>
+<p>Transparent .deal or native binary without the AST — per component; the AST
+always stays with the owner.</p></div>
+</div>
+
+<hr>
+
+<h2>Status — a live pilot</h2>
+<p>The language is not just designed — it runs. The pilot closed stages 0–3
+(Python VM → <strong>DEAL→DEAL self-compilation</strong>, byte-for-byte against a
+golden corpus) and is running stage 4: <strong>the x86-64 emitter is itself written
+in DEAL</strong>. The numbers are honest in both directions: on three independent
+20M-element kernels DEAL-native is faster than Rust on one (×0.83) and slower on
+two (×1.7–2.5); the 81.92M-element reduction is ×1350+ faster than a pure Python
+loop (×1.56 vs Rust). The native backend is not published — pilot figures, the
+methodology is named in the <a href="benchmark.html">benchmark</a>. The compiler,
+VM and components are in <a href="download.html">Download</a> — runnable by hand.</p>
+</main>
+<footer class="de-podval">DEAL — the language of contracts · © 2026 L-Team · <a href='https://lteam.ru'>lteam.ru</a> · <a href='https://github.com/aslambda-core/deal-lang'>GitHub</a> · <a href='https://gitflic.ru/project/as_lambda/deal-lang'>GitFlic</a></footer>
+</body>
+</html>

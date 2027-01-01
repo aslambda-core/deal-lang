@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>哪个测试能发现舍入错误？ · DEAL</title>
+<meta name="description" content="两种单价计算方法都通过了五个测试。选择第六个测试，用浏览器中的 DEAL 解释器比较两者的结果。">
+<link rel="canonical" href="https://deal-lang.lteam.ru/cn/challenge.html">
+<link rel="alternate" hreflang="ru" href="https://deal-lang.lteam.ru/challenge.html">
+<link rel="alternate" hreflang="en" href="https://deal-lang.lteam.ru/en/challenge.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://deal-lang.lteam.ru/cn/challenge.html">
+<link rel="alternate" hreflang="x-default" href="https://deal-lang.lteam.ru/challenge.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DEAL">
+<meta property="og:title" content="哪个测试能发现舍入错误？ · DEAL">
+<meta property="og:description" content="两种单价计算方法都通过了五个测试。选择第六个测试，用浏览器中的 DEAL 解释器比较两者的结果。">
+<meta property="og:url" content="https://deal-lang.lteam.ru/cn/challenge.html">
+<link rel="stylesheet" href="../challenge.css">
+<script defer src="../deal.js"></script>
+<script defer src="../primery.js"></script>
+<script defer src="../challenge.js"></script>
+</head>
+<body>
+<nav><a class="brand" href="index.html">DEAL</a><a href="index.html">首页</a>
+<div class="languages" role="group" aria-label="语言"><a href="../challenge.html" hreflang="ru">RU</a><a href="../en/challenge.html" hreflang="en">EN</a><a href="challenge.html" hreflang="zh-Hans" class="de-aktivnyy" aria-current="page">CN</a></div></nav>
+<main>
+<header>
+<div class="kicker">浏览器挑战</div>
+<h1>哪个测试能发现舍入错误？</h1>
+<p class="lead">把总金额平均分给每个人。契约要求将每份金额四舍五入到小数点后两位。两个版本都通过了最初的五个测试。</p>
+</header>
+<noscript>请启用 JavaScript 来运行示例。</noscript>
+<section class="variants" aria-label="初始测试"><article>
+<h2>A · 符合契约</h2>
+<code>四舍五入(单价, <mark>2</mark>)</code>
+<div class="score">初始测试 <strong class="tag" id="base-a">—</strong></div>
+</article><article>
+<h2>B · 含有错误</h2>
+<code>四舍五入(单价, <mark>1</mark>)</code>
+<div class="score">初始测试 <strong class="tag" id="base-b">—</strong></div>
+</article></section>
+<fieldset><legend>选择第六个测试</legend><div class="choices"><button type="button" class="choice" data-case="100000/4" aria-pressed="false" disabled>100000 ÷ 4</button>
+<button type="button" class="choice" data-case="100/3" aria-pressed="false" disabled>100 ÷ 3</button>
+<button type="button" class="choice" data-case="0/4" aria-pressed="false" disabled>0 ÷ 4</button></div></fieldset>
+<form id="custom-form" autocomplete="off" novalidate aria-labelledby="custom-title">
+<h2 id="custom-title">也可以自己设计测试</h2>
+<p id="custom-tip">试试用 7 除以 8。将结果保留到小数点后两位。如果第三位是 5，就向上进一位。</p>
+<div class="example-fields">
+<label for="amount">总金额<input id="amount" type="text" inputmode="numeric" placeholder="7" required aria-describedby="custom-privacy input-error"></label>
+<label for="people">人数<input id="people" type="text" inputmode="numeric" placeholder="8" required aria-describedby="custom-privacy input-error"></label>
+<label for="price">预期单价<input id="price" type="text" inputmode="decimal" required aria-describedby="custom-privacy input-error"></label>
+<button id="check-example" type="submit" disabled>运行测试</button>
+</div>
+<p id="custom-privacy">计算仅在浏览器中进行。整数部分最多 13 位。单价可以用英文句点或逗号作小数点。</p>
+<p id="input-error" role="alert"></p>
+</form>
+<section id="result" data-state="ready" aria-live="polite" aria-atomic="true">
+<div class="row"><h2 id="result-title">两种结果会相同吗？</h2><span id="expected"></span></div>
+<div class="numbers" id="outcomes" hidden><div><output id="value-a" aria-label="A">—</output><span class="score">A · 通过的测试 <strong id="score-a">—</strong></span></div><div><output id="value-b" aria-label="B">—</output><span class="score">B · 通过的测试 <strong id="score-b">—</strong></span></div></div>
+<p id="comment">选择一个示例。解释器会将它加入原有测试，然后运行两个版本。</p>
+<div id="example-actions" hidden>
+<div class="actions">
+<button type="button" id="copy-example">复制示例</button>
+<a href="https://github.com/aslambda-core/deal-lang/issues/1" target="_blank" rel="noopener noreferrer">在 GitHub #1 中讨论 ↗</a>
+</div>
+<p id="copy-status" role="status"></p>
+<textarea id="example-text" rows="4" aria-label="复制示例" readonly hidden></textarea>
+</div>
+</section>
+<div class="actions">
+<button type="button" id="reset">↺ 再试一次</button>
+<button type="button" id="share">复制链接</button>
+<a id="telegram" href="https://t.me/share/url?url=https%3A%2F%2Fdeal-lang.lteam.ru%2Fcn%2Fchallenge.html&amp;text=%E5%93%AA%E4%B8%AA%E6%B5%8B%E8%AF%95%E8%83%BD%E5%8F%91%E7%8E%B0%E8%88%8D%E5%85%A5%E9%94%99%E8%AF%AF%EF%BC%9F" target="_blank" rel="noopener noreferrer"
+   style="color:var(--gold);border:1px solid #938366;border-radius:10px;padding:10px 16px;text-decoration:none">分享到 Telegram ↗</a>
+<span id="share-status" role="status"></span></div>
+<input id="share-url" aria-label="复制链接" readonly hidden>
+<footer>
+<h2>DEAL 检查什么？</h2><p>在 DEAL 中，指定预期结果或预期错误的示例称为“见证”。这个文件包含两个除法测试和三个单价测试。通过这些测试并不意味着程序对所有输入都正确。</p>
+<h2>你有其他反例吗？</h2><p>欢迎在项目仓库中提交反例。请注明输入、预期结果和实际结果。</p>
+<p><a id="suggest" href="https://github.com/aslambda-core/deal-lang/issues/1" target="_blank" rel="noopener noreferrer" style="color:var(--mint);font-weight:600">在 GitHub 上提交示例 ↗</a></p>
+<div class="links"><a href="https://github.com/aslambda-core/deal-lang">GitHub ↗</a><a href="https://gitflic.ru/project/as_lambda/deal-lang">GitFlic ↗</a></div>
+</footer></main>
+<script type="application/json" id="language-data">{"wait": "两种结果会相同吗？", "hint": "选择一个示例。解释器会将它加入原有测试，然后运行两个版本。", "got": "你找到了错误", "explain": "100 除以 3 得到无限循环小数。版本 B 的结果少了 0.03。新测试能区分两个版本。", "miss": "两个版本都通过了测试", "again": "结果是整数，保留一位或两位小数都不会改变它。请试试其他示例。", "expected": "预期结果", "error": "无法运行示例。请刷新页面并确认已启用 JavaScript。", "copied": "链接已复制", "manual": "请从下方文本框复制链接。"}</script>
+<script type="application/json" id="custom-language">{"title": "也可以自己设计测试", "tip": "试试用 7 除以 8。将结果保留到小数点后两位。如果第三位是 5，就向上进一位。", "amount": "总金额", "people": "人数", "price": "预期单价", "submit": "运行测试", "copy": "复制示例", "privacy": "计算仅在浏览器中进行。整数部分最多 13 位。单价可以用英文句点或逗号作小数点。", "invalid": "请检查输入", "empty": "请填写全部三个数字。", "badAmount": "总金额必须是 0 到 9,999,999,999,999 之间的整数。", "badPeople": "人数必须是 1 到 9,999,999,999,999 之间的整数。", "badPrice": "请输入非负单价，整数部分最多 13 位，英文句点或逗号后最多两位小数。", "wrong": "预期单价不符合契约", "onlyB": "你的答案与版本 B 一致。它只保留一位小数。请参考版本 A 的结果，尝试保留两位小数。", "neither": "你的预期与两个版本的结果都不同。请用总金额除以人数，像版本 A 一样保留两位小数。", "same": "两个版本都返回了预期单价。这个测试无法区分两种舍入规则，请再试一组数字。", "found": "版本 A 通过了你的测试。版本 B 只保留一位小数，因此未通过。你可以复制这个示例，在 GitHub 上讨论。", "copied": "示例已复制。你可以将它粘贴到 GitHub 评论中。", "manual": "请复制选中的文本，再粘贴到 GitHub 评论中。", "post": "在 GitHub #1 中讨论 ↗", "total": "总金额 / 人数", "result": "结果", "expected": "预期单价"}</script>
+</body></html>

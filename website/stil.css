@@ -1,0 +1,108 @@
+/* stil.css — дизайн-система сайта deal-lang.lteam.ru (публичная версия).
+ * Токены дома: Bahnschrift, чёрный + шампань, тонкие линии, контейнеры-стёкла.
+ * Один файл на все страницы; меняется в одном месте. */
+
+:root {
+  --de-fon: #0a0c0e;
+  --de-panel: #11151a;
+  --de-liniya: #2a2f34;
+  --de-tekst: #d6dde3;
+  --de-tusklo: #87929b;
+  --de-shampan: #d8c9a3;
+  --de-shampan-tusk: #9a8a67;
+  --de-zeleny: #7dc98f;
+  --de-krasny: #d97c7c;
+  --de-shrift: "Bahnschrift", "Bahnschrift SemiCondensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --de-shirina: 1060px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--de-fon); }
+body { font-family: var(--de-shrift); font-stretch: semi-condensed; letter-spacing: .01em; color: var(--de-tekst); line-height: 1.55; }
+
+/* ── шапка: логотип, навигация, переключатель языков ── */
+.de-shapka {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding: 12px 24px;
+  background: color-mix(in srgb, var(--de-fon) 90%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--de-liniya);
+}
+.de-shapka a { color: var(--de-tusklo); text-decoration: none; font-size: 15px; padding: 4px 9px; border-radius: 4px; white-space: nowrap; }
+.de-shapka a:hover { color: var(--de-tekst); background: var(--de-panel); }
+.de-logotip { font-weight: 700; letter-spacing: .18em; color: var(--de-shampan) !important; font-size: 17px !important; border: 1px solid var(--de-shampan-tusk); margin-right: 12px !important; }
+.de-yazyki { margin-left: auto; display: flex; gap: 2px; border: 1px solid var(--de-liniya); border-radius: 6px; padding: 2px; }
+.de-yazyki a { font-size: 13px; padding: 3px 8px; }
+.de-yazyki a.de-aktivnyy { color: #0f172a; background: var(--de-shampan); font-weight: 700; }
+
+/* ── контент ── */
+.de-list { max-width: var(--de-shirina); margin: 0 auto; padding: 34px 28px 60px; }
+h1, h2, h3, h4 { line-height: 1.25; font-weight: 600; }
+h1 { font-size: 30px; border-bottom: 1px solid var(--de-liniya); padding-bottom: 12px; }
+h2 { font-size: 22px; margin-top: 40px; color: var(--de-shampan); }
+h3 { font-size: 18px; margin-top: 26px; }
+h4 { font-size: 16px; color: var(--de-tusklo); }
+a { color: var(--de-shampan); }
+hr { border: 0; border-top: 1px solid var(--de-liniya); margin: 34px 0; }
+strong { color: var(--de-tekst); font-weight: 700; }
+
+code { font-family: "Cascadia Mono", "Consolas", monospace; font-size: .92em; background: var(--de-panel); border: 1px solid var(--de-liniya); border-radius: 3px; padding: 1px 5px; color: var(--de-shampan); }
+pre { overflow-x: auto; background: var(--de-panel); border: 1px solid var(--de-liniya); border-radius: 8px; padding: 14px 16px; font-size: 13.5px; line-height: 1.5; }
+pre code { background: none; border: 0; padding: 0; color: var(--de-tekst); }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th, td { border: 1px solid var(--de-liniya); padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: var(--de-panel); color: var(--de-shampan); font-weight: 600; }
+ul, ol { padding-left: 22px; }
+li { margin: 4px 0; }
+.de-primechanie { border-left: 2px solid var(--de-shampan-tusk); background: var(--de-panel); border-radius: 0 6px 6px 0; padding: 10px 16px; color: var(--de-tusklo); font-size: 14px; margin: 16px 0; }
+.de-primechanie p { margin: 4px 0; }
+
+.de-podval { max-width: var(--de-shirina); margin: 0 auto; padding: 20px 28px 40px; border-top: 1px solid var(--de-liniya); color: var(--de-tusklo); font-size: 13px; }
+
+/* ── лендинг ── */
+.de-geroj { text-align: center; padding: 58px 0 36px; }
+.de-geroj h1 { border: 0; font-size: 58px; letter-spacing: .22em; color: var(--de-shampan); margin: 0 0 6px; padding: 0; }
+.de-podzagolovok { color: var(--de-tusklo); font-size: 19px; max-width: 780px; margin: 0 auto 26px; }
+.de-metki { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.de-metka { border: 1px solid var(--de-liniya); border-radius: 20px; padding: 4px 14px; font-size: 13px; color: var(--de-tusklo); }
+.de-plitki { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 22px 0; }
+.de-plitka { background: color-mix(in srgb, var(--de-panel) 88%, transparent); border: 1px solid var(--de-liniya); border-radius: 10px; padding: 16px 18px; }
+.de-plitka h3 { margin: 0 0 8px; color: var(--de-shampan); font-size: 16px; }
+.de-plitka p { margin: 0; color: var(--de-tusklo); font-size: 14px; }
+.de-para { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 760px) { .de-para { grid-template-columns: 1fr; } }
+.de-para pre code { white-space: pre-wrap; }
+.de-knopki { display: flex; gap: 12px; justify-content: center; margin-top: 26px; flex-wrap: wrap; }
+.de-knopka { display: inline-block; padding: 10px 22px; border-radius: 6px; text-decoration: none; font-size: 15px; letter-spacing: .04em; }
+.de-knopka-glavnaya { background: var(--de-shampan); color: #0f172a; font-weight: 700; }
+.de-knopka-vtoraya { border: 1px solid var(--de-shampan-tusk); color: var(--de-shampan); }
+.de-knopka:hover { filter: brightness(1.1); }
+
+/* ── бенчмарк ── */
+.de-pereklyuchatel { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0; }
+.de-pereklyuchatel button { font-family: var(--de-shrift); font-size: 14px; color: var(--de-tusklo); background: var(--de-panel); border: 1px solid var(--de-liniya); border-radius: 6px; padding: 8px 16px; cursor: pointer; }
+.de-pereklyuchatel button.de-aktivnyy { color: #0f172a; background: var(--de-shampan); font-weight: 700; border-color: var(--de-shampan); }
+.de-bench-tablica { margin: 18px 0; }
+.de-bar-ryad { display: grid; grid-template-columns: 190px 1fr 110px; gap: 10px; align-items: center; margin: 8px 0; font-size: 14px; }
+.de-bar-imya { color: var(--de-tusklo); }
+.de-bar-polosa { height: 14px; background: var(--de-panel); border: 1px solid var(--de-liniya); border-radius: 4px; overflow: hidden; }
+.de-bar-zalivka { height: 100%; transition: width .5s ease; }
+.de-bar-python .de-bar-zalivka { background: #4a7fb5; }
+.de-bar-rust .de-bar-zalivka { background: #b57d4a; }
+.de-bar-deal .de-bar-zalivka { background: var(--de-shampan); }
+.de-bar-znach { color: var(--de-tekst); font-variant-numeric: tabular-nums; }
+.de-tablica-vyvod td { font-variant-numeric: tabular-nums; }
+.de-zelenyy { color: var(--de-zeleny); font-weight: 700; }
+.de-krasnyy { color: var(--de-krasny); font-weight: 700; }
+
+/* ── площадка ── */
+.de-ploshadka { border: 1px solid var(--de-liniya); border-radius: 10px; background: color-mix(in srgb, var(--de-panel) 88%, transparent); padding: 16px 18px; margin: 18px 0; }
+.de-ploshadka .ryad { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.de-ploshadka select, .de-ploshadka button { font-family: var(--de-shrift); font-size: 14px; background: var(--de-panel); color: var(--de-tekst); border: 1px solid var(--de-liniya); border-radius: 6px; padding: 7px 14px; }
+.de-ploshadka button.de-pusk { background: var(--de-shampan); color: #0f172a; font-weight: 700; cursor: pointer; }
+.de-ploshadka textarea { width: 100%; min-height: 240px; background: var(--de-fon); color: var(--de-tekst); border: 1px solid var(--de-liniya); border-radius: 6px; padding: 10px 12px; font-family: "Cascadia Mono", "Consolas", monospace; font-size: 12.5px; line-height: 1.45; resize: vertical; }
+.de-svod { margin-top: 12px; }
+.de-svod .sdelka-zagolovok { color: var(--de-shampan); font-weight: 700; margin: 10px 0 4px; }
+.de-svod table { font-size: 13px; }
+.de-oshibka { color: var(--de-krasny); font-size: 13px; white-space: pre-wrap; }

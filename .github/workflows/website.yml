@@ -1,0 +1,51 @@
+name: website
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate and build the static site
+        run: python -B -I -X utf8 tools/build_site.py "$RUNNER_TEMP/website"
+      - name: Test the built DEAL interpreter with the price component
+        shell: bash
+        run: |
+          set -euo pipefail
+          for script in "$RUNNER_TEMP/website/"*.js; do node --check "$script"; done
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const dir = process.env.RUNNER_TEMP + '/website/';
+          const revision = JSON.parse(fs.readFileSync(dir + 'revision.json', 'utf8'));
+          assert.deepEqual(revision, {commit: process.env.GITHUB_SHA});
+          const engine = vm.createContext({});
+          vm.runInContext(fs.readFileSync(dir + 'deal.js', 'utf8'), engine);
+          const data = JSON.parse(fs.readFileSync('komponenty/cena_za_ednicu.deal', 'utf8'));
+          const price = data['сделки'].find(deal => deal['имя'] === 'цена_за_единицу');
+          price['свидетель'].push({'вход': {'месячный': 100, 'человек': 3}, 'выход': 33.33});
+          const cases = () => engine.gonitFajl(data).flatMap(deal => deal['кейсы']);
+          const original = cases();
+          assert.equal(original.length, 6);
+          assert.ok(original.every(row => row['сошлось'] === true));
+          assert.equal(original[5]['получили'], 33.33);
+          price['тело'][1]['что']['аргументы'][1]['значение'] = 1;
+          const changed = cases();
+          assert.equal(changed.length, 6);
+          assert.equal(changed.filter(row => row['сошлось']).length, 5);
+          assert.equal(changed[5]['сошлось'], false);
+          assert.equal(changed[5]['получили'], 33.3);
+          console.log('WEBSITE DEAL JS PASS');
+          NODE

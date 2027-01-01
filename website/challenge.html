@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Какой пример поймает ошибку округления? · DEAL</title>
+<meta name="description" content="Две версии расчёта цены проходят пять проверок. Выберите шестую и сравните ответы прямо в браузере с помощью интерпретатора DEAL.">
+<link rel="canonical" href="https://deal-lang.lteam.ru/challenge.html">
+<link rel="alternate" hreflang="ru" href="https://deal-lang.lteam.ru/challenge.html">
+<link rel="alternate" hreflang="en" href="https://deal-lang.lteam.ru/en/challenge.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://deal-lang.lteam.ru/cn/challenge.html">
+<link rel="alternate" hreflang="x-default" href="https://deal-lang.lteam.ru/challenge.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DEAL">
+<meta property="og:title" content="Какой пример поймает ошибку округления? · DEAL">
+<meta property="og:description" content="Две версии расчёта цены проходят пять проверок. Выберите шестую и сравните ответы прямо в браузере с помощью интерпретатора DEAL.">
+<meta property="og:url" content="https://deal-lang.lteam.ru/challenge.html">
+<link rel="stylesheet" href="challenge.css">
+<script defer src="deal.js"></script>
+<script defer src="primery.js"></script>
+<script defer src="challenge.js"></script>
+</head>
+<body>
+<nav><a class="brand" href="index.html">DEAL</a><a href="index.html">Главная</a>
+<div class="languages" role="group" aria-label="Язык"><a href="challenge.html" hreflang="ru" class="de-aktivnyy" aria-current="page">RU</a><a href="en/challenge.html" hreflang="en">EN</a><a href="cn/challenge.html" hreflang="zh-Hans">CN</a></div></nav>
+<main>
+<header>
+<div class="kicker">Задача в браузере</div>
+<h1>Какой пример поймает ошибку округления?</h1>
+<p class="lead">Делим общую сумму на число участников. По договору результат нужно округлить до двух знаков после запятой. Обе версии проходят пять исходных проверок.</p>
+</header>
+<noscript>Для запуска примера нужен JavaScript.</noscript>
+<section class="variants" aria-label="Исходные проверки"><article>
+<h2>A · По договору</h2>
+<code>округлить(цена, <mark>2</mark>)</code>
+<div class="score">Исходные проверки <strong class="tag" id="base-a">—</strong></div>
+</article><article>
+<h2>B · С ошибкой</h2>
+<code>округлить(цена, <mark>1</mark>)</code>
+<div class="score">Исходные проверки <strong class="tag" id="base-b">—</strong></div>
+</article></section>
+<fieldset><legend>Выберите шестую проверку</legend><div class="choices"><button type="button" class="choice" data-case="100000/4" aria-pressed="false" disabled>100000 ÷ 4</button>
+<button type="button" class="choice" data-case="100/3" aria-pressed="false" disabled>100 ÷ 3</button>
+<button type="button" class="choice" data-case="0/4" aria-pressed="false" disabled>0 ÷ 4</button></div></fieldset>
+<form id="custom-form" autocomplete="off" novalidate aria-labelledby="custom-title">
+<h2 id="custom-title">Или придумайте свою проверку</h2>
+<p id="custom-tip">Например, разделите 7 на 8. Округлите ответ до сотых. Если третья цифра после запятой равна 5, округляйте вверх.</p>
+<div class="example-fields">
+<label for="amount">Общая сумма<input id="amount" type="text" inputmode="numeric" placeholder="7" required aria-describedby="custom-privacy input-error"></label>
+<label for="people">Участники<input id="people" type="text" inputmode="numeric" placeholder="8" required aria-describedby="custom-privacy input-error"></label>
+<label for="price">Ожидаемая цена<input id="price" type="text" inputmode="decimal" required aria-describedby="custom-privacy input-error"></label>
+<button id="check-example" type="submit" disabled>Проверить</button>
+</div>
+<p id="custom-privacy">Вычисления остаются в браузере. Введите до 13 цифр до запятой. Для цены подойдут точка или запятая.</p>
+<p id="input-error" role="alert"></p>
+</form>
+<section id="result" data-state="ready" aria-live="polite" aria-atomic="true">
+<div class="row"><h2 id="result-title">Совпадут ли ответы?</h2><span id="expected"></span></div>
+<div class="numbers" id="outcomes" hidden><div><output id="value-a" aria-label="A">—</output><span class="score">A · Пройдено <strong id="score-a">—</strong></span></div><div><output id="value-b" aria-label="B">—</output><span class="score">B · Пройдено <strong id="score-b">—</strong></span></div></div>
+<p id="comment">Нажмите на пример. Интерпретатор добавит его к исходным проверкам и запустит обе версии.</p>
+<div id="example-actions" hidden>
+<div class="actions">
+<button type="button" id="copy-example">Скопировать пример</button>
+<a href="https://github.com/aslambda-core/deal-lang/issues/1" target="_blank" rel="noopener noreferrer">Обсудить в GitHub #1 ↗</a>
+</div>
+<p id="copy-status" role="status"></p>
+<textarea id="example-text" rows="4" aria-label="Скопировать пример" readonly hidden></textarea>
+</div>
+</section>
+<div class="actions">
+<button type="button" id="reset">↺ Повторить</button>
+<button type="button" id="share">Скопировать ссылку</button>
+<a id="telegram" href="https://t.me/share/url?url=https%3A%2F%2Fdeal-lang.lteam.ru%2Fchallenge.html&amp;text=%D0%9A%D0%B0%D0%BA%D0%BE%D0%B9%20%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80%20%D0%BF%D0%BE%D0%B9%D0%BC%D0%B0%D0%B5%D1%82%20%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D1%83%20%D0%BE%D0%BA%D1%80%D1%83%D0%B3%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%3F" target="_blank" rel="noopener noreferrer"
+   style="color:var(--gold);border:1px solid #938366;border-radius:10px;padding:10px 16px;text-decoration:none">Поделиться в Telegram ↗</a>
+<span id="share-status" role="status"></span></div>
+<input id="share-url" aria-label="Скопировать ссылку" readonly hidden>
+<footer>
+<h2>Что проверяет DEAL?</h2><p>В DEAL пример с ожидаемым ответом или отказом называется свидетелем. В этом файле две проверки относятся к делению, ещё три — к цене. Успех на этих примерах не гарантирует правильность при любых входных данных.</p>
+<h2>Есть свой контрпример?</h2><p>Пришлите его через репозиторий проекта. Укажите входные данные, ожидаемый ответ и фактический результат.</p>
+<p><a id="suggest" href="https://github.com/aslambda-core/deal-lang/issues/1" target="_blank" rel="noopener noreferrer" style="color:var(--mint);font-weight:600">Предложить пример на GitHub ↗</a></p>
+<div class="links"><a href="https://github.com/aslambda-core/deal-lang">GitHub ↗</a><a href="https://gitflic.ru/project/as_lambda/deal-lang">GitFlic ↗</a></div>
+</footer></main>
+<script type="application/json" id="language-data">{"wait": "Совпадут ли ответы?", "hint": "Нажмите на пример. Интерпретатор добавит его к исходным проверкам и запустит обе версии.", "got": "Ошибка найдена", "explain": "При делении 100 на 3 получается бесконечная дробь. Версия B теряет три сотых. Новый пример отличает её от версии A.", "miss": "Обе версии прошли проверку", "again": "Получилось целое число. Округление до одного или двух знаков его не меняет. Попробуйте другой пример.", "expected": "Ожидаем", "error": "Не удалось запустить пример. Обновите страницу и проверьте, что JavaScript включён.", "copied": "Ссылка скопирована", "manual": "Скопируйте ссылку из поля ниже."}</script>
+<script type="application/json" id="custom-language">{"title": "Или придумайте свою проверку", "tip": "Например, разделите 7 на 8. Округлите ответ до сотых. Если третья цифра после запятой равна 5, округляйте вверх.", "amount": "Общая сумма", "people": "Участники", "price": "Ожидаемая цена", "submit": "Проверить", "copy": "Скопировать пример", "privacy": "Вычисления остаются в браузере. Введите до 13 цифр до запятой. Для цены подойдут точка или запятая.", "invalid": "Проверьте ввод", "empty": "Введите все три числа.", "badAmount": "Сумма должна быть целым числом от 0 до 9 999 999 999 999.", "badPeople": "Количество участников должно быть целым числом от 1 до 9 999 999 999 999.", "badPrice": "Введите неотрицательную цену с целой частью до 13 цифр и не более чем двумя знаками после точки или запятой.", "wrong": "Ожидаемая цена не совпала с договором", "onlyB": "Ваш ответ совпал с версией B. Она округляет до десятых. Посмотрите результат A и попробуйте указать цену с точностью до сотых.", "neither": "Ваш ответ отличается от результатов обеих версий. Разделите сумму на число участников и округлите до сотых, как в версии A.", "same": "Обе версии дали ожидаемую цену. Этот пример не различает округление до десятых и до сотых. Попробуйте другую пару чисел.", "found": "Версия A прошла вашу проверку, а B ошиблась при округлении до десятых. Теперь вы можете скопировать пример для обсуждения на GitHub.", "copied": "Пример скопирован. Его можно вставить в комментарий на GitHub.", "manual": "Скопируйте выделенный текст для комментария на GitHub.", "post": "Обсудить в GitHub #1 ↗", "total": "Общая сумма / участники", "result": "Результат", "expected": "Ожидаемая цена"}</script>
+</body></html>

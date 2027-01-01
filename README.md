@@ -10,6 +10,16 @@ build programs from contracts. A **witness** is an input paired with an
 expected value or a named refusal. The compiler runs these examples when
 it checks a program.
 
+## Where did the last cent go?
+
+Split 100 cents three ways. Giving everyone 33 cents accounts for only 99.
+[Run the split in DEAL](https://deal-lang.lteam.ru/en/split.html#100/3),
+then try [two cents for five people](https://deal-lang.lteam.ru/en/split.html#2/5).
+The browser runs the program and checks the result against integer arithmetic.
+Open the program below the result or copy a link with your numbers.
+
+[中文版 · 100 分如何分给三个人？](https://deal-lang.lteam.ru/cn/split.html#100/3)
+
 ## Try the witness lab
 
 From the repository root, run the [lab](examples/witness_lab.py) with
@@ -91,6 +101,15 @@ DEAL — экспериментальный язык для людей и инс
 или именованный отказ. Компилятор исполняет эти примеры при проверке
 программы.
 
+## Куда делась последняя копейка?
+
+Если из рубля выдать троим по 33 копейки, получится 99 копеек.
+[Разделите рубль в DEAL](https://deal-lang.lteam.ru/split.html#100/3),
+а затем попробуйте [раздать две копейки пятерым](https://deal-lang.lteam.ru/split.html#2/5).
+Браузер выполнит программу и сверит ответ с независимым расчётом
+в целых числах. Под результатом можно раскрыть код и скопировать ссылку
+со своими числами.
+
 ## Проверьте два варианта расчёта
 
 Запустите из корня репозитория под Python 3.11 или новее. Достаточно
@@ -148,3 +167,19 @@ python -B -I -X utf8 examples/witness_lab.py
 [GitHub](https://github.com/aslambda-core/deal-lang) ·
 [GitFlic](https://gitflic.ru/project/as_lambda/deal-lang) ·
 [Лицензия MIT](LICENSE)
+
+## Website · Сайт
+
+The public site lives in [website/](website/). The browser interpreter comes
+from [deal.js](deal.js) in the repository root. To preview a clean checkout
+with Python 3.11 or newer, choose an unused output directory and run
+
+```sh
+python -B -I -X utf8 tools/build_site.py ../deal-preview
+python -m http.server 8000 --bind 127.0.0.1 --directory ../deal-preview
+```
+
+Open [the preview](http://127.0.0.1:8000/en/) or
+[русскую версию](http://127.0.0.1:8000/). The build validates the file list,
+internal links and sitemap. Publication follows successful `website` and
+`proverka` checks on `main`. See the [deployed commit](https://deal-lang.lteam.ru/revision.json).

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="cn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>基准测试：Python / Rust / DEAL</title>
+<meta name="description" content="DEAL: a contract-first programming language for AI-authored code — canonical AST, printed projections, machine-judged witnesses.">
+<link rel="stylesheet" href="../stil.css">
+</head>
+<body>
+<nav class="de-shapka"><a href="../index.html" class="de-logotip">DEAL</a><a href="../index.html">首页</a><a href="../docs.html">语法</a><a href="../benchmark.html">基准测试</a><a href="../download.html">下载</a><a href="../releases.html">发布</a><span class="de-yazyki"><a href="../index.html" class="">RU</a><a href="../en/index.html" class="">EN</a><a href="index.html" class="de-aktivnyy">CN</a></span></nav><main class="de-list">
+<h1>基准测试：Python / Rust / DEAL</h1>
+<p>活试点实测：DEAL 原生后端（第 4 阶段）对抗纯 Python 与 Rust（LLVM -O），
+任务为三个独立的数值内核。AST 解释器（第 1 阶段）单独列出——它的代价是有意为之。</p>
+<div class="de-pereklyuchatel" id="de-bench-pereklyuchatel">
+<button data-nabor="nativ20">原生 2000万：DEAL vs Python、Rust</button>
+<button data-nabor="nativ82">原生 8192万：DEAL vs Rust</button>
+<button data-nabor="interp">AST 解释器 vs Python</button>
+</div>
+<div id="de-bench-oblast"></div>
+<div class="de-primechanie"><p id="de-bench-primechanie"></p></div>
+<script src="../bench.js"></script>
+<div class="de-primechanie"><p>Методика（раунд 9）：замер ступени 1 —— интерпретатор AST на пилюле 19.11；с v0.8.0 пакет везёт skorost/bench.py —— режим и машина печатаются в выводе，воспроизводи сам. Внешние замеры AST дают ×50–97 против таблицы ниже ×8–19 —— расхождение названо честно；нативные цифры —— ступень 4 пилота，бэкенд не опубликован （пометка стоит）.</p></div>
+</main>
+<footer class="de-podval">DEAL — 合约语言 · © 2026 L-Team · <a href='https://lteam.ru'>lteam.ru</a> · <a href='https://github.com/aslambda-core/deal-lang'>GitHub</a> · <a href='https://gitflic.ru/project/as_lambda/deal-lang'>GitFlic</a></footer>
+</body>
+</html>

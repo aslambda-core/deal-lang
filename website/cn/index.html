@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="cn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEAL — 合约语言</title>
+<meta name="description" content="DEAL 是一种基于契约的编程语言。你可以在契约中指定条件、示例和预期错误。DEAL 用树形结构存储程序，并通过运行示例来检查程序的行为。">
+<link rel="canonical" href="https://deal-lang.lteam.ru/cn/">
+<link rel="alternate" hreflang="ru" href="https://deal-lang.lteam.ru/">
+<link rel="alternate" hreflang="en" href="https://deal-lang.lteam.ru/en/">
+<link rel="alternate" hreflang="zh-Hans" href="https://deal-lang.lteam.ru/cn/">
+<link rel="alternate" hreflang="x-default" href="https://deal-lang.lteam.ru/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DEAL">
+<meta property="og:title" content="DEAL — 合约语言">
+<meta property="og:description" content="DEAL 是一种基于契约的编程语言。你可以在契约中指定条件、示例和预期错误。DEAL 用树形结构存储程序，并通过运行示例来检查程序的行为。">
+<meta property="og:url" content="https://deal-lang.lteam.ru/cn/">
+<link rel="stylesheet" href="../stil.css">
+</head>
+<body>
+<nav class="de-shapka"><a href="index.html" class="de-logotip">DEAL</a><a href="index.html">首页</a><a href="docs.html">语法</a><a href="benchmark.html">基准测试</a><a href="download.html">下载</a><a href="releases.html">发布</a><span class="de-yazyki"><a href="../index.html" hreflang="ru">RU</a><a href="../en/index.html" hreflang="en">EN</a><a href="index.html" hreflang="zh-Hans" class="de-aktivnyy" aria-current="page">CN</a></span></nav><main class="de-list">
+<section class="de-geroj">
+<h1>DEAL</h1>
+<p class="de-podzagolovok">DEAL 是一种基于契约的编程语言。你可以在契约中指定条件、示例和预期错误。DEAL 用树形结构存储程序，并通过运行示例来检查程序的行为。</p>
+<div class="de-metki">
+<span class="de-metka">规范 AST —— 唯一事实来源</span>
+<span class="de-metka">投影由打印生成，而非手写</span>
+<span class="de-metka">见证代替信任</span>
+<span class="de-metka">拒绝总是言明</span>
+</div>
+<div class="de-knopki">
+<a class="de-knopka de-knopka-glavnaya" href="challenge.html">找出舍入错误 →</a>
+<a class="de-knopka de-knopka-glavnaya" href="split.html">一分钱也不漏 →</a>
+<a class="de-knopka de-knopka-glavnaya" href="docs.html">语法</a>
+<a class="de-knopka de-knopka-vtoraya" href="benchmark.html">基准测试</a>
+<a class="de-knopka de-knopka-vtoraya" href="download.html">下载</a>
+</div>
+</section>
+
+<hr>
+
+<h2>60 秒示例</h2>
+<p>人阅读的是投影——AST 的确定性打印输出，所有人看到的都是同一形式：</p>
+<div class="de-para">
+<pre><code>сделка деление(а: число, б: число) -&gt; число
+  тело:
+    если б == 0:
+      стой отказ деление_на_ноль
+    верни а / б
+  свидетель:
+    а=100000, б=4 -&gt; 25000.0
+    а=100000, б=0 -&gt; отказ деление_на_ноль
+
+сделка цена_за_единицу(месячный: число, человек: число) -&gt; число
+  тело:
+    цена = деление(месячный, человек)
+    верни округлено(цена, 2)
+  свидетель:
+    месячный=100000, человек=4 -&gt; 25000.0
+    месячный=100000, человек=0 -&gt; отказ деление_на_ноль
+    месячный=0, человек=4 -&gt; 0.0</code></pre>
+<pre><code>{
+ "файл": "цена_за_единицу",
+ "сделки": [
+  {
+   "имя": "деление",
+   "входы": [
+    {
+     "имя": "а",
+     "тип": "число"
+    },
+    {
+     "имя": "б",
+     "тип": "число"
+    }
+   ],
+   "выход": "число",
+   "тело": [
+    {
+     "оп": "если",
+     "условие": {
+      "оп": "сравнение",
+      "чем": "==",
+      "лево": {
+       "оп": "поле",
+       "имя": "б"
+      },
+      "право": {
+       "оп": "константа",
+       "значение": 0
+      }
+     },
+     "то": [
+      {
+       "оп": "стой",
+       "отказ": "деление_на_ноль"
+      }
+     ],
+     "иначе": []
+    },
+    {
+     "оп": "верни",
+     "что": {
+      "оп": "арифметика",
+      "чем": "/",
+      "лево": {
+       "оп": "поле",
+       "имя": "а"
+      },
+      "право": {
+       "оп": "поле",
+       "имя": "б"
+      }
+     }
+    }
+   ],
+   "свидетель": [
+    {
+     "вход": {
+      "а": 100000,
+      "б": 4
+     },
+     "выход": 25000.0
+    },
+    {
+     "вход": {
+      "а": 100000,
+      "б": 0
+     },
+     "отказ": "деление_на_ноль"
+    }
+   ]
+  },
+  {
+   "имя": "цена_за_единицу",
+   "…": "…"
+  }
+ ]
+}</code></pre>
+</div>
+<p>左边是投影（可读形式），右边是规范 AST（存储在 <code>.deal</code> 文件中，
+是唯一事实来源）。AI 通过<strong>变换</strong>工作，而非文本：引入交易 →
+添加用例 → 替换主体；每一步要么由机器裁决，要么以言明的方式被拒绝。
+在这条链上，“貌似合理”的文本<strong>无处可写</strong>。</p>
+<div class="de-primechanie"><p>语言的关键字与字段名是俄语——这是规范本身的规定：
+每种构造只有一种拼写。AST 是唯一事实来源，投影是它的确定性打印。完整的关键字
+清单见“语法”一节；下文各表给出逐项的中文释义。</p></div>
+
+<hr>
+
+<h2>编译器 —— 八个阶段</h2>
+<pre><code> AI 变换（对 AST 的原子操作）
+     │
+     ▼
+[1] 形式      —— 操作来自封闭集合，字段完整
+[2] 完整性裁决 —— 契约完整：名/输入/主体/见证
+[3] 可行性裁决 —— 调用存在、字段先声明后使用
+[4] 见证执行   —— VM 运行全部用例，包括隐藏边界
+[5] 序列哈希   —— 确定性序列化 AST → sha256
+[6] 编年史    —— 前→后（历史不可缩短）
+[7] 登记      —— 谁提交、何时、什么被拒绝
+[8] 交付      —— 组件 + 投影 + 裁决协议</code></pre>
+<p>每一次拒绝都以言语表述：<code>{阶段, 责任者, 原因, 如何修正}</code>。
+AI 依言自行修正，无需人工介入。</p>
+
+<hr>
+
+<h2>性质承诺 —— 每一条都有机制</h2>
+<div class="de-plitki">
+<div class="de-plitka"><h3>反编译永远无损</h3>
+<p>DEAL 的源码就是 AST；“反编译”等于“打印”。投影丢失——几秒内重新打印。</p></div>
+<div class="de-plitka"><h3>规范</h3>
+<p>一种拼写、一种编码（utf-8）、每种构造一种形式——“两个裁判、两种编码”的
+顽疾在构造层面消失。</p></div>
+<div class="de-plitka"><h3>地址 = 契约哈希</h3>
+<p>组件以内容相认，而非路径。松散依赖在构造上不可能。</p></div>
+<div class="de-plitka"><h3>编年史内建于运行时</h3>
+<p>每次变换都记录“前→后”；历史不可缩短。</p></div>
+<div class="de-plitka"><h3>裁决由机器作出</h3>
+<p>见证裁决总是被计算出来——在沙箱中执行用例——而非被人阅读。</p></div>
+<div class="de-plitka"><h3>拒绝总是言明</h3>
+<p>责任者、原因、如何修正——在每个阶段，没有沉默的空洞。</p></div>
+<div class="de-plitka"><h3>导出模式</h3>
+<p>透明的 .deal 或不含 AST 的原生二进制——按组件选择；AST 始终留在所有者手中。</p></div>
+</div>
+
+<hr>
+
+<h2>状态 —— 活的试点</h2>
+<p>这门语言不只是被设计出来——它在运行。试点已关闭阶段 0–3（Python VM →
+<strong>DEAL→DEAL 自编译</strong>，按金料语料逐字节一致），并运行在阶段 4：
+<strong>x86-64 代码发射器本身就是用 DEAL 写的</strong>。在向量任务上 DEAL 与 Rust
+相当（双方均向量化，×0.8–1.6）；在 8192 万元素的归约上比 Python 快 ×1350+。
+数字、任务与诚实的边界见<a href="benchmark.html">基准测试</a>。</p>
+</main>
+<footer class="de-podval">DEAL — 合约语言 · © 2026 L-Team · <a href='https://lteam.ru'>lteam.ru</a> · <a href='https://github.com/aslambda-core/deal-lang'>GitHub</a> · <a href='https://gitflic.ru/project/as_lambda/deal-lang'>GitFlic</a></footer>
+</body>
+</html>

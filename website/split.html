@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как разделить 100 копеек на троих? · DEAL</title>
+<meta name="description" content="Попробуйте разделить сумму поровну, не потеряв ни копейки. DEAL посчитает целую долю и остаток, а затем проверит, что всё сошлось.">
+<link rel="canonical" href="https://deal-lang.lteam.ru/split.html">
+<link rel="alternate" hreflang="ru" href="https://deal-lang.lteam.ru/split.html">
+<link rel="alternate" hreflang="en" href="https://deal-lang.lteam.ru/en/split.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://deal-lang.lteam.ru/cn/split.html">
+<link rel="alternate" hreflang="x-default" href="https://deal-lang.lteam.ru/split.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DEAL">
+<meta property="og:title" content="Как разделить 100 копеек на троих? · DEAL">
+<meta property="og:description" content="Попробуйте разделить сумму поровну, не потеряв ни копейки. DEAL посчитает целую долю и остаток, а затем проверит, что всё сошлось.">
+<meta property="og:url" content="https://deal-lang.lteam.ru/split.html">
+<link rel="stylesheet" href="split.css">
+<script defer src="deal.js"></script>
+<script defer src="split.js"></script>
+</head>
+<body>
+<nav><a class="brand" href="index.html">DEAL</a><a href="index.html">Главная</a>
+<div class="langs"><a href="split.html" hreflang="ru" aria-current="page">RU</a><a href="en/split.html" hreflang="en">EN</a><a href="cn/split.html" hreflang="zh-Hans">CN</a></div>
+</nav>
+<main>
+<header><div class="heading">Опыт с целыми числами</div><h1>Как разделить 100 копеек на троих?</h1>
+<p class="lead">Попробуйте разделить сумму поровну, не потеряв ни копейки. DEAL посчитает целую долю и остаток, а затем проверит, что всё сошлось.</p></header>
+<noscript>Для запуска включите JavaScript.</noscript>
+<form id="inputs" autocomplete="off" novalidate>
+<label>Сумма в копейках<input id="amount" inputmode="numeric" value="100" required aria-describedby="rule notice"></label>
+<label>Участники<input id="people" inputmode="numeric" value="3" required aria-describedby="rule notice"></label>
+<button type="submit" id="run" disabled>Разделить</button>
+</form>
+<p id="rule">Целые числа до 13 цифр. Вычисления остаются в браузере. В ссылку попадут только два числа.</p>
+<section id="result" aria-live="polite" aria-atomic="true" data-state="ready">
+<p id="notice"></p>
+<div id="answer" hidden>
+<div class="pair">
+<div><small>Каждому, коп.</small><output id="part" aria-label="Каждому, коп."></output></div>
+<div><small>Остаток, коп.</small><output id="remainder" aria-label="Остаток, коп."></output></div>
+</div>
+<div id="bar" aria-hidden="true"></div>
+<p id="message"></p>
+<div class="line"><code id="equation"></code><small>Проверки DEAL · <strong id="checks"></strong></small></div>
+</div></section>
+<div class="actions">
+<button type="button" id="share" disabled>Скопировать ссылку</button>
+<button type="button" id="reset">Сбросить</button>
+<span id="status" role="status"></span>
+</div>
+<input readonly hidden aria-label="Скопировать ссылку" id="share-url">
+<details hidden id="details"><summary>Программа для повторения опыта</summary>
+<p>Скопируйте JSON в файл split.deal или в браузерную площадку DEAL. Две сделки считают долю и остаток. Для каждой есть три проверки — деление на ноль, сумма меньше числа участников и ваш ввод. Ожидаемые ответы для вашего ввода вычислены отдельно с помощью целых чисел BigInt.</p>
+<pre id="program" tabindex="0"></pre></details>
+<footer><a href="challenge.html">Задача про округление →</a><a href="docs.html#de-ploshadka">Открыть площадку →</a></footer>
+</main>
+<script type="application/json" id="messages">{"badAmount":"Введите целую сумму от 0 до 9 999 999 999 999 копеек.","badPeople":"Число участников должно быть целым, от 1 до 9 999 999 999 999.","badLink":"В ссылке нужны два целых числа, например #100/3.","split":"Чтобы учесть остаток, выдайте по дополнительной копейке части участников. Тогда {more} чел. получат по {plus} коп., а остальные {others} чел. — по {part} коп.","even":"Всем достанется одинаковая сумма. Остатка нет.","failure":"Проверка DEAL не пройдена. Перезагрузите страницу и проверьте доступность интерпретатора.","edit":"Нажмите «Разделить», чтобы проверить новые числа.","copied":"Ссылка скопирована","manual":"Скопируйте выделенную ссылку."}</script>
+</body></html>

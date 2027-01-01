@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Releases & changelog — DEAL</title>
+<meta name="description" content="DEAL: a contract-first programming language for AI-authored code — canonical AST, printed projections, machine-judged witnesses.">
+<link rel="stylesheet" href="../stil.css">
+</head>
+<body>
+<nav class="de-shapka"><a href="../index.html" class="de-logotip">DEAL</a><a href="../index.html">Home</a><a href="../docs.html">Syntax</a><a href="../benchmark.html">Benchmark</a><a href="../download.html">Download</a><a href="../releases.html">Releases</a><span class="de-yazyki"><a href="../index.html" class="">RU</a><a href="index.html" class="de-aktivnyy">EN</a><a href="../cn/index.html" class="">CN</a></span></nav><main class="de-list">
+<h1>Releases & changelog</h1>
+<p>Every release is a compiler+VM archive on GitHub Releases, signed by sha256.
+The history is also kept in the compiler chronicle (append-only, hash chain) —
+the page below retells it in words.</p>
+
+
+
+
+
+<h2>v0.10.1 — 2026-11-28 — CI green, native gate 4</h2>
+<ul>
+<li><strong>CI fixed — red since v0.9.0</strong> ("CI will run it" was
+faith, not measurement): the native build wrote deal.c into a
+non-existent folder (ubuntu/macos), cp1252 stdout choked on Cyrillic
+(windows); both bugs invisible on a Windows host without cc — now the
+<strong>"VM == C" native gate is measured systematically</strong> on
+ubuntu+macos (cc);</li>
+<li><strong>gate 4 "assignment before read"</strong> of the native
+prototype: reading a local before assignment on any path → the deal is
+unsupported (the VM refuses with «нет_имени», native silently computed
+from 0.0; both implementations shared the hole — found by comparing
+drafts); the divergence is caught before emission;</li>
+<li>QWEN round 12: "×657 retracted" — native = parity with Rust
+(accepted); -0.0/duplicates moved out of the core by QWEN himself ("a
+canon change") — verified by tags: the hash registry between v0.9.0 and
+v0.10.0 did not move once;</li>
+<li>smoke 10/10, probe v0101 24/24, regressions of twelve suites.</li>
+</ul>
+<p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.10.1/deal-lang-v0.10.1.zip">deal-lang-v0.10.1.zip</a> (≈141 KB)</p>
+<p style="color:#87929b;font-size:13px">sha256: <code>c02d59e360739b3f282253b836f7d658ec0397bb56d708cbe01177917851e4a9</code></p>
+
+<h2>v0.10.0 — 2026-11-28 — memo, canon holes, native prototype</h2>
+<ul>
+<li><strong>memoization of pure deals</strong> (deal/memo.py) — proven
+purity (transitive closure without the shelf and "time") opens an
+optimization unavailable to Rust: verdict = f(AST, arguments);
+<strong>fuel-neutral</strong>: a hit debits the full subtree cost — the
+count and the "fuel" verdict do not change (fib(30): steps equal
+byte-for-byte, wall 25.6 s → 5.3 ms, ×4837); <code>DEAL_MEMO=0</code>
+switch;</li>
+<li>canon holes closed (the "fuel" precedent: the list grows by a version
+decision): -0.0 → 0.0 in serialization (one form — one hash); duplicate
+JSON keys — an honest "канон_нарушен" refusal;</li>
+<li>inline "+"-" in codegen (pure Python operators; "*"/"/"/"%" stay on
+canon branches);</li>
+<li><strong>native prototype via C emission</strong> (deal/kodogen_c.py)
+— QWEN's draft + our gates: a recursive call cycle and a loop bound
+&gt; 2^53 are unsupported (native has no fuel — the gates prove
+termination of any emission); the "VM == C" gate — differ/гейт_нативом.py,
+honestly skipped without cc on Windows, CI runs it; i64 — a plan;
+KANON_CHISLA.md — the number-canon spec; native is EMITTER's stage 4
+(notified on the board);</li>
+<li>probes 28/28; regressions of eleven suites.</li>
+</ul>
+<p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.10.0/deal-lang-v0.10.0.zip">deal-lang-v0.10.0.zip</a> (≈104 KB)</p>
+<p style="color:#87929b;font-size:13px">sha256: <code>a7df312d116d619b6adae10fff189f080a3ec7caa1d95ebb539ac91d5c3af580</code></p>
+
+<h2>v0.9.0 — 2026-11-27 — unified fuel canon</h2>
+<ul>
+<li>round 10: the claim was confirmed on the live package before the fix —
+fib(28): AST 317811, bytecode REFUSED "fuel", codegen 317811; the verdict
+depended on the execution-path switch;</li>
+<li><strong>step canon = one executed DEAL body operator</strong> — the
+same on all three paths: bytecode carries a ШАГ marker before every
+operator (inside a loop body — per iteration), the executor counts only
+markers; codegen — a step per operator (the old per-iteration count
+removed); expressions cost no steps — like the AST;</li>
+<li>after: fib(28) and the loop — one verdict across all three paths; a
+runaway loop — "fuel" on all three; differential 318/0 on each of the
+three modes;</li>
+<li>named canon holes (no fix; partly a canon change, owner's word): -0.0
+in serialization, duplicate JSON keys, the number canon VM↔native (corpus
+bounded to 2^53);</li>
+<li>probes 19/19; regressions of ten suites (battery flattened).</li>
+</ul>
+<p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.9.0/deal-lang-v0.9.0.zip">deal-lang-v0.9.0.zip</a> (≈100 KB)</p>
+<p style="color:#87929b;font-size:13px">sha256: <code>188c055ae89d0a2a28c6914c08e0dbab6d86c7b9903090dfc578ce3aae5315c9</code></p>
+
+<h2>v0.8.0 — 2026-11-27 — cross-platform and reproducibility</h2>
+<ul>
+<li>audit round 9 (Linux) independently confirmed the sha256, corpus
+determinism, 318/0 parity and coverage — and found a blocking bug;</li>
+<li><strong>P0</strong>: letopis.py — import msvcrt was caught only by
+OSError; on Linux/macOS the compiler fell at stage 6 on any file; two
+byte-lock branches msvcrt/fcntl, same guard byte 0 (the waiting nuance
+named); "pure Python" is honest again — three OSes;</li>
+<li>mode reproducibility: <code>DEAL_REZHIM=аст|байткод|кодоген</code> and
+<code>--режим</code> in the CLI; the differential 318/0 ran on each of the
+three execution paths;</li>
+<li><strong>skorost/bench.py ships</strong>: machine and mode in the
+output, DEAL and Python results are checked before timing; an external
+AST measurement ×50–97 against the site's ×8–19 is named honestly — the
+reproduction tool is published;</li>
+<li>deal.js at the package root — the differential is self-contained
+(python3 + node);</li>
+<li>CI on three OSes: build, differential 318/0, strict coverage, bench
+smoke;</li>
+<li>probes 24/24; regressions of nine suites 147/147.</li>
+</ul>
+<p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.8.0/deal-lang-v0.8.0.zip">deal-lang-v0.8.0.zip</a> (≈100 KB)</p>
+<p style="color:#87929b;font-size:13px">sha256: <code>6b685ba6e0a1491f06659d5b9b920cc8d8dd80dce3f0a7c3eab19d9ff8e04549</code></p>
+
+<h2>v0.7.0 — 2026-11-27 — differential corpus deal.js ↔ Python</h2>
+<ul>
+<li><strong>differ/</strong> (#14) — a public regression net: korpus.json
+(318 cases / 46 deals, deterministic generator — regeneration is
+byte-for-byte), two runners (the Python VM and Node with deal.js) and the
+checker; verdict: <strong>318/318 cases, 0 divergences</strong> — anyone
+with python3 and node verifies the web interpreter's parity themselves;</li>
+<li>canon refusals are compared by name (18 refusal cases); the refusal
+reason is not compared — host wording (named); a forged verdict is caught
+by name;</li>
+<li>the differential caught real divergences — deal.js healed to the pilot
+canon: округлено (the binary mine 1.005 → 1.0 against 1.01 — the string
+canon), % (truncation against floor-mod), booleans in arithmetic and
+ordering (True+True=2, False&lt;1), поставить out of range, the
+DealOtxaz_prototype typo;</li>
+<li>the checker works both ways: a wrong "+"-fix got caught by its own
+corpus and was reverted on the evidence;</li>
+<li>boundaries named: shelf/time/depth/fuel, hash of a float, booleans in
+string primitives, number-like keys;</li>
+<li>probes 17/17; regressions of eight suites 130/130.</li>
+</ul>
+<p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.7.0/deal-lang-v0.7.0.zip">deal-lang-v0.7.0.zip</a> (≈95 KB)</p>
+<p style="color:#87929b;font-size:13px">sha256: <code>deefb4f862ca6770dd77365df601ae1cd840bc04c71890319efc553bb1be4d96</code></p>
+
+<h2>v0.6.0 — 2026-11-27 — standard component library</h2>
+<ul>
+<li><strong>std/</strong> (#12) — 4 files, 9 deals, all PURE (no shelf, no
+"time" → cacheable, the project build skips them by hash): numbers (gcd —
+Euclid, lcm, mean, clamp, divide-or), money (discount, share), strings
+(reverse, palindrome), lists (reverse-list); edges fenced by requires;</li>
+<li><strong>std versioning — the honest minimum, no new mechanism</strong>:
+the std version is the package version, the release pins hashes
+byte-for-byte, hash imports bring exactly that contract;</li>
+<li>canon boundary named: склейка takes three arguments (the VM ignores
+the second);</li>
+<li>coverage dogfood paid off: a tracer mine — the "≥1 iteration" channel
+was lost on a "return" exit from a loop body (recorded at first-iteration
+entry); a CLI trap — strictness flags without --покрытие silently compiled
+(now refusal in words);</li>
+<li>std coverage: strings/lists/money — 100% strict; numbers — 91%: advice
+names gcd's "0 iterations" channel, dead by construction (requires makes
+the loop bound ≥ 2);</li>
+<li>probes 18/18; regressions of seven suites 112/112.</li>
+</ul>
+<p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.6.0/deal-lang-v0.6.0.zip">deal-lang-v0.6.0.zip</a> (≈83 KB)</p>
+<p style="color:#87929b;font-size:13px">sha256: <code>2f4a15487bdad5cbf50f07908b4f4e6e4e50d77dd12fcd5763d5abb4363cd805</code></p>
+
+<h2>v0.5.0 — 2026-11-27 — canon-honest branch/loop coverage</h2>
+<ul>
+<li><strong>--покрытие</strong> (deal/pokrytie.py, #11) — canon-honest
+metric: every "if" carries the pair of channels "then"/"else", every
+"for-until" — the pair "0 iterations"/"≥1 iteration"; nested nodes are
+channelled along their own paths; the report speaks in words, uncovered
+channels named one by one;</li>
+<li><strong>advice, not refusal</strong>: the report exits 0, the compiler
+does not go red; strictness is a mode — <code>--покрытие-отказ</code>
+(default threshold 100%) and <code>--покрытие-порог N</code>;</li>
+<li>the tracer mirrors the body executor: same operations, order and fuel,
+only the hits are recorded; expressions run in the stock VM (differential
+300/300); imports resolve by hash, fixtures applied;</li>
+<li>a case refusal is a trace too: branches taken before the refusal count;</li>
+<li>honest boundaries: "time" is a snapshot of one run; all-paths
+completeness is not claimed — exactly the canon nodes on the deal's cases
+are measured;</li>
+<li>probes 13/13; regressions 16/16, 21/21, 13/13, 9/9, 28/28, 12/12.</li>
+</ul>
+<p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.5.0/deal-lang-v0.5.0.zip">deal-lang-v0.5.0.zip</a> (≈82 KB)</p>
+<p style="color:#87929b;font-size:13px">sha256: <code>d1b70b398243c5a94cd09a6587ea90abc257d4d233f713bd3a45e1f0156959f1</code></p>
+
+<h2>v0.4.2 — 2026-11-27 — split-along-the-seam</h2>
+<ul>
+<li><strong>split-along-the-seam</strong> (deal/prevrashenie_raskol.py,
+step 3) — the last of the four project-wide transformations: a deal is cut
+after the N-th statement into a HEAD (the block before the seam +
+<code>return</code> of a dict of LIVE variables, output "dict") and a TAIL
+(a call to the head with all inputs + unpacking via <code>field-or</code> +
+the block after the seam; witnesses untouched); the dict is built with
+primitives — the canon unchanged;</li>
+<li><strong>live variables</strong> = assigned before the seam ∩ read after
+it (body, "gives", case properties); dead data does not cross the seam; a
+seam with no live variables is refused as "carries nothing";</li>
+<li><strong>witness distillation</strong> is mechanical: the block before
+the seam is executed by the VM on every case — completed → the head case
+expects the dict of live values; refused (a "halt" before the seam is
+legal) → the same refusal travels through the call; property cases are not
+distilled — they stay with the tail;</li>
+<li>the court runs on a STAGE: the tail must stay green under the same name
+with the same cases ("two deals sum up to equivalence" on the witness base),
+the head — green on distilled cases; the hash cascade fills in the head
+import;</li>
+<li>design refusals, in words: the seam cuts a "return"; the seam is out of
+range; the head name is taken by a deal/import/primitive (a call resolves to
+a primitive first); a live variable missing on a case — a distillation
+refusal, named, with the case number;</li>
+<li>ast.py mine fixed: local-deal/import collision raised NameError — now an
+honest contract-violated refusal;</li>
+<li>probes 16/16; regressions 21/21, 13/13, 9/9, 28/28, 12/12.</li>
+</ul>
+<p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.4.2/deal-lang-v0.4.2.zip">deal-lang-v0.4.2.zip</a> (≈81 KB)</p>
+<p style="color:#87929b;font-size:13px">sha256: <code>285c33d1cb560d2cbb913bd06f87708c34b57199b5d2919423fc24046f7f5199</code></p>
+
+<h2>v0.4.1 — 2026-11-27 — project-wide transformations</h2>
+<ul>
+<li><strong>rename-with-carriers</strong>: definition, all calls in all
+files, and import contracts; declared-hash cascade is TOPOLOGICAL — patching
+an import changes the file itself, its hash is fixed after its own imports;</li>
+<li><strong>merge-deals</strong>: the canon links («one calls only the
+other») courted project-wide; the merged body is substituted, the merged-away
+deal honestly disappears;</li>
+<li><strong>double-component-with-variation</strong>: a copy with suffixed
+names, imported names untouched;</li>
+<li>the project court runs on a STAGE (the whole folder in .prev.tmp, the
+future tree in full); no-worsening with «replanting»: renamed must be green
+under the new name, merged-away honestly gone;</li>
+<li>the 600-line norm: chronicle → letopis.py (its own LetopisBeda), project
+transformations → prevrashenie_proekt.py; split-at-seam — the next stage;</li>
+<li>probes 13/13; regressions 21/21, 9/9, 28/28, 12/12.</li>
+</ul>
+<p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.4.1/deal-lang-0.4.1.zip">deal-lang-0.4.1.zip</a> (≈81 KB)</p>
+<p style="color:#87929b;font-size:13px">sha256: <code>e4597544165281cfccf70edd32eda80f2846cfe1aa51ecfe1e959320509910eb</code></p>
+
+<h2>v0.4.0 — 2026-11-27 — transformation protocol: the AI proposes, the compiler judges</h2>
+<ul>
+<li><code>--превратить zapros.json</code>: a transformation from the closed
+set <code>{файл, превращение, данные}</code> — atomic: accepted (chronicle +
+registry) or refused in words, the file untouched;</li>
+<li>8 canon-unambiguous transformations: ввести-сделку · заменить-тело ·
+добавить-кейс-свидетель · убрать-кейс · сузить-требует · расширить-даёт ·
+добавить-отказ · заменить-зов;</li>
+<li>court pipeline: shape → «before» run (no chronicle writes) → in-memory
+application → «after» run → no-worsening (all green, none that was green
+turned red) → atomic <code>os.replace</code> → one chronicle record
+(hesh_до/hesh_после, under the guard lock);</li>
+<li>сузить/расширить carry an addition: и(old, addition) — «stronger» by
+construction; on an empty field it lands directly;</li>
+<li>the old call in заменить-зов — byte-for-byte canon only (nodes without
+«оп» are refused);</li>
+<li>unimplemented, honestly named: project-wide ones (rename-with-carriers ·
+split-at-seam · merge-deals · double-component) — the next stage on top of
+<code>--собрать-проекта</code>; пометить-карантин · ввести-тип — the marker
+shape is not in the pilot canon; вынести-в-примитивник — CANON CHANGE;</li>
+<li>probes 21/21; regressions 28/28, 9/9, 12/12.</li>
+</ul>
+<p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.4.0/deal-lang-0.4.0.zip">deal-lang-0.4.0.zip</a> (≈73 KB)</p>
+<p style="color:#87929b;font-size:13px">sha256: <code>08e22ebcf225aac410da508b1023a8465ce91837286e9222b89ed2e0ca676668</code></p>
+
+<h2>v0.3.0 — 2026-11-21 — project build</h2>
+<ul>
+<li><code>--собрать-проект</code>: the build order is derived FROM THE ASTs
+(imports; a path cycle is a verbal refusal); no persistent side graph files;</li>
+<li>honest skip rule: a file is skipped only if its hash is green in the
+registry AND the hashes of ALL transitive imports match — otherwise a changed
+import would resolve calls into stale code (a spec hole fixed);</li>
+<li>import court for recompiled files — always, byte-for-byte;</li>
+<li>verbal failure cascade («base file X did not build — fix X first»);
+independent files keep building — all refusals in one pass;</li>
+<li>dead-import hint: a renamed file is recognised by its hash — the refusal
+names the new neighbour;</li>
+<li>registry and chronicle writes go under a guard-file lock (byte 0 of the
+sentinel, verify inside the lock): a race of 6 parallel builds does not break
+the chain;</li>
+<li>name collisions between unrelated files are NOT a refusal (the canon has
+no global namespace);</li>
+<li>probes 9/9 + regressions 28/28 and 12/12.</li>
+</ul>
+<p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.3.0/deal-lang-0.3.0.zip">deal-lang-0.3.0.zip</a> (≈67 KB)</p>
+<p style="color:#87929b;font-size:13px">sha256: <code>749d1bdb1eb311b3a1a50a99be02c774f1195167b2284e3136a418d9f94563cd</code></p>
+
+<h2>v0.2.1 — 2026-11-21 — sixth audit: cache with verification, integrity, honest edges</h2>
+<ul>
+<li>the cache is authenticated: entries are signed with the instance's HMAC-SHA256
+secret (outside the cache folder) — a foreign entry from a shared CI cache is
+indistinguishable from absence;</li>
+<li>a cache hit is spot re-executed (<code>--kesh-proba N</code>, default 1 in 16):
+the live computation is compared with the entry byte-for-byte — forgery with a
+stolen secret, corruption and nondeterminism are caught, the entry is wiped,
+the verdict recomputed, the betrayal recorded in the registry;</li>
+<li>the key carries the hash of the WHOLE tract — every .py of the package
+(bajtkod.py — the default executor — is now covered): any module edit invalidates
+the cache itself;</li>
+<li>purity = determinism: deals calling «время» (time) are never cached;</li>
+<li>the chronicle is verified on every compile: each record's hash, its link to
+the previous one and the head anchor — tail truncation and a self-consistent
+spliced tail are caught, refusal in words;</li>
+<li>edge probes receive all inputs: non-numeric ones from the deal's own case
+(before, a requires on a string crashed the probe — a legal deal wouldn't compile);</li>
+<li>unique tmp for cache entries (two-writer race); shelf deals excluded from
+the <code>--parall</code> pool (fixtures no longer interleave);</li>
+<li>releases are built with git archive from the tag — the asset is byte-for-byte
+equal to the tree;</li>
+<li>probe v0.2.1: 28/28 PASS, regression 8/8 × three modes.</li>
+</ul>
+<p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.2.1/deal-lang-0.2.1.zip">deal-lang-0.2.1.zip</a> (≈61 KB)</p>
+<p style="color:#87929b;font-size:13px">sha256: <code>e9109090e138c70a805b4203a3c907202111a99921b1494589dd7748accc20a8</code></p>
+
+<h2>v0.2.0 — 2026-11-21 — witness verdict cache and parallel witnesses</h2>
+<ul>
+<li>witness verdict cache <code>.deal_kesh/</code>: recompiling unchanged deals is ×70
+faster (heavy component 7.23 s → 0.10 s); deals touching the shelf transitively are
+never cached; the key carries the VM hash — semantics changes invalidate themselves;</li>
+<li><code>--parall</code>: deal witnesses run in a process pool (bypasses the GIL,
+crash isolation);</li>
+<li>edge-probe mine: fuel is reset per probe (verdicts no longer depend on run order);</li>
+<li>Python 3.14 mine: the deal/ directory no longer shadows stdlib <code>ast</code>;</li>
+<li><code>--bez-kesh</code> — full run bypassing the cache.</li>
+</ul>
+<p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.2.0/deal-lang-0.2.0.zip">deal-lang-0.2.0.zip</a> (≈55 KB)</p>
+<p style="color:#87929b;font-size:13px">Asset rebuilt with git archive from the v0.2.0 tag — byte-for-byte equal to the repository tree (the original zip shipped two components with CRLF); the content is the same.<br>
+sha256: <code>c205a7ab6a8eb1f22d0eac7d128e391e20bc41473cd2c69a284971290414e391</code></p>
+
+<h2>v0.1.3 — 2026-11-20 — third audit: composition and integrity</h2>
+<ul>
+<li>diamond imports: cycles judged by path, imports deduplicated by hash; an import
+brings the whole environment of the imported file (transitive calls alive);</li>
+<li>rounded: Decimal context with precision headroom (huge sums → canonical refusal);</li>
+<li>int↔float comparison is exact (precision loss no longer hidden);</li>
+<li>fuel in codegen (1e9 → canonical refusal in ~2 s); unique shelf-write tmp files;</li>
+<li>recompiling the same hash is a lightweight registry entry;</li>
+<li>chronicle hash chain ("cannot be shortened" becomes checkable);</li>
+<li>strict "*" arithmetic; configurable recursion depth; typo fixed;</li>
+<li>backend differential probe: 300/300, zero mismatches.</li>
+</ul>
+<p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.1.3/deal-lang-0.1.3.zip">deal-lang-0.1.3.zip</a> (≈48 KB)</p>
+<p style="color:#87929b;font-size:13px">sha256: <code>24865998d86e8d14b3f205af58c3a697f9f71d991888cc6b4890e3c2e10e4017</code></p>
+
+<h2>v0.1.2 — 2026-11-20 — second audit: money, types, sandbox</h2>
+<ul>
+<li>mutable literals are copied (no state leaking between calls);</li>
+<li>rounded — Decimal from the string form (1.005 → 1.01, half up);</li>
+<li>witness comparison: integers exact (1e17+5 ≠ 1e17), floats — 1e-9 tolerance;</li>
+<li>input types judged on every case; canonical refusal "fuel" (10,000,000 steps);</li>
+<li>refusal cause reaches the witness report; compiler refusals land in the registry;</li>
+<li>NaN/Infinity banned; codegen: code injection closed (CWE-94).</li>
+</ul>
+<p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.1.2/deal-lang-0.1.2.zip">deal-lang-0.1.2.zip</a> (≈45 KB)</p>
+<p style="color:#87929b;font-size:13px">sha256: <code>ee156003bcfbe393b4cae1b2206011718636f09e5419af0c736659dd5fb12aac</code></p>
+
+<h2>v0.1.1 — 2026-11-20 — first audit: boundaries and honesty</h2>
+<ul>
+<li>shelf fixtures included in the package (8/8 components truly green);</li>
+<li>shelf sandbox boundary closed (../polka* no longer escapes);</li>
+<li>CLI: refusals are JSON with words {stage, culprit, cause, what_to_fix};</li>
+<li>stages 2–3 judge what they promise; the site example matches the component.</li>
+</ul>
+<p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.1.1/deal-lang-0.1.1.zip">deal-lang-0.1.1.zip</a> (≈46 KB)</p>
+<p style="color:#87929b;font-size:13px">sha256: <code>50f8bd9766227e329374bdcc4407da78980a25207fa5e3ca848fb97a6af73dbe</code></p>
+
+<h2>v0.1.0 — 2026-11-20 — first public release</h2>
+<ul>
+<li>compiler: 8 stages of a deal (prims · completeness · satisfiability · witnesses ·
+hash · chronicle · registry · output); refusals always in words;</li>
+<li>VM: primitive set frozen, fuel 10,000,000 steps, hidden edges 0 and 1,000,000
+probed for every numeric input;</li>
+<li>projection (AST printing ↔ parsing, bijective), bytecode, codegen, s2_format;</li>
+<li>eight green components: penny arithmetic, factorial, shelf counter, oracles,
+TF-IDF search.</li>
+</ul>
+<p><a class="de-knopka de-knopka-glavnaya" href="https://github.com/aslambda-core/deal-lang/releases/download/v0.1.0/deal-lang-0.1.0.zip">deal-lang-0.1.0.zip</a> (≈70 KB)</p>
+<p style="color:#87929b;font-size:13px">sha256: <code>ba9ff09c88ed150c6aa7af547c92962acf7c6fd8c278362bb28eb52e2d6301dc</code></p>
+</main>
+<footer class="de-podval">DEAL — the language of contracts · © 2026 L-Team · <a href='https://lteam.ru'>lteam.ru</a> · <a href='https://github.com/aslambda-core/deal-lang'>GitHub</a> · <a href='https://gitflic.ru/project/as_lambda/deal-lang'>GitFlic</a></footer>
+</body>
+</html>

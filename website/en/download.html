@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download — DEAL</title>
+<meta name="description" content="DEAL: a contract-first programming language for AI-authored code — canonical AST, printed projections, machine-judged witnesses.">
+<link rel="stylesheet" href="../stil.css">
+</head>
+<body>
+<nav class="de-shapka"><a href="../index.html" class="de-logotip">DEAL</a><a href="../index.html">Home</a><a href="../docs.html">Syntax</a><a href="../benchmark.html">Benchmark</a><a href="../download.html">Download</a><a href="../releases.html">Releases</a><span class="de-yazyki"><a href="../index.html" class="">RU</a><a href="index.html" class="de-aktivnyy">EN</a><a href="../cn/index.html" class="">CN</a></span></nav><main class="de-list">
+<h1>Download</h1>
+<h2>Compiler and VM — package v0.10.1</h2>
+<p>Pure Python, standard library only, zero dependencies. History: v0.1.1 —
+shelf boundary, JSON refusals, fixtures; v0.1.2 — the second round
+(<a href="docs.html">§8.2</a>); v0.1.3 — the third round
+(<a href="docs.html">§8.3</a>): diamond imports, Decimal context, the chronicle
+hash chain, codegen fuel, backend differential 300/300; v0.2.0 — speed:
+the witness verdict cache ×70, <code>--parall</code>;
+v0.2.1 — cache with verification: HMAC signature + spot re-execution
+(<code>--kesh-proba</code>), chronicle with a head anchor, honest edge
+probes; v0.3.0 — project build: <code>--собрать-проект</code>, guard-
+file lock on writes; v0.4.0 — the transformation protocol: the AI proposes,
+the compiler judges atomically.</p>
+<p>v0.4.1 — project-wide transformations: rename-with-carriers (topological import-hash cascade), merge-deals (project-wide links), double-component; the court runs on a stage of the future tree, no-worsening with name replanting.</p>
+<p>v0.4.2 — split-along-the-seam: a deal is cut into a head (a dict of live variables built with primitives) and a tail (call + unpacking + the block after the seam); witnesses are distilled mechanically — values and refusals travel through the seam honestly.</p>
+<p>v0.5.0 — canon-honest branch/loop coverage: <code>--покрытие</code> — advice with «if»-then/else and «for»-0/≥1-iteration channels; strictness — <code>--покрытие-отказ</code> with a threshold.</p>
+<p>v0.6.0 — standard library: 4 files, 9 deals, all pure; the std version is the package version, imports by hash.</p>
+<p>v0.7.0 — differential corpus deal.js↔Python: 318 cases in a public regression net, 318/318 — 0 divergences; the web interpreter healed to the pilot canon.</p>
+<p>v0.8.0 — cross-platform: the msvcrt/fcntl byte-lock (a blocking Linux bug found by audit), DEAL_REZHIM/--режим, skorost/bench.py, deal.js in the package, CI on three OSes.</p>
+<p>v0.9.0 — unified fuel canon: a step = a DEAL body operator on all three paths; fib(28) no longer refuses with «fuel» on bytecode.</p>
+<p>v0.10.0 — memoization of pure deals (fuel-neutral, ×4837 wall on fib(30)), canon holes closed, a native prototype via C emission with termination gates.</p>
+<p>v0.10.1 — CI lights fixed (red since v0.9.0): the "VM == C" native gate is measured systematically; native gate 4 "assignment before read".</p>
+<p><a class="de-knopka de-knopka-glavnaya"
+href="https://github.com/aslambda-core/deal-lang/releases/download/v0.10.1/deal-lang-v0.10.1.zip">deal-lang-v0.10.1.zip</a>
+(≈141 KB)</p>
+<p style="color:#87929b;font-size:13px">sha256:
+<code>c02d59e360739b3f282253b836f7d658ec0397bb56d708cbe01177917851e4a9</code></p>
+<h3>How to run</h3>
+<pre><code># Python 3.10+, from the package folder:
+python deal/kompilyator.py komponenty/cena_za_ednicu.deal
+python deal/kompilyator.py komponenty/faktorial.deal
+python deal/kompilyator.py komponenty/schetchik_podhodov.deal</code></pre>
+<p>The compiler prints the serial hash and a verdict per deal; every refusal is
+verbal: stage, culprit, cause, what to fix.</p>
+<h2>Sources</h2>
+<ul>
+<li><a href="https://github.com/aslambda-core/deal-lang">GitHub: aslambda-core/deal-lang</a></li>
+<li><a href="https://gitflic.ru/project/as_lambda/deal-lang">GitFlic: as_lambda/deal-lang</a></li>
+</ul>
+<h2>Web interpreter</h2>
+<p>The canon executes right in the browser — the <a href="docs.html#de-ploshadka">playground
+on the Syntax page</a>: examples (division with cents, factorial with hidden edges,
+a shelf counter) run under the same semantics as the Python VM.</p>
+<div class="de-primechanie"><p>An honest pilot note: cross-file hash imports and
+postconditions are served by the full compiler; the web interpreter takes
+self-contained files. The package’s limits are named in its README.</p></div>
+</main>
+<footer class="de-podval">DEAL — the language of contracts · © 2026 L-Team · <a href='https://lteam.ru'>lteam.ru</a> · <a href='https://github.com/aslambda-core/deal-lang'>GitHub</a> · <a href='https://gitflic.ru/project/as_lambda/deal-lang'>GitFlic</a></footer>
+</body>
+</html>

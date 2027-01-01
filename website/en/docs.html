@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Syntax and semantics — DEAL</title>
+<meta name="description" content="DEAL: a contract-first programming language for AI-authored code — canonical AST, printed projections, machine-judged witnesses.">
+<link rel="stylesheet" href="../stil.css">
+</head>
+<body>
+<nav class="de-shapka"><a href="../index.html" class="de-logotip">DEAL</a><a href="../index.html">Home</a><a href="../docs.html">Syntax</a><a href="../benchmark.html">Benchmark</a><a href="../download.html">Download</a><a href="../releases.html">Releases</a><span class="de-yazyki"><a href="../index.html" class="">RU</a><a href="index.html" class="de-aktivnyy">EN</a><a href="../cn/index.html" class="">CN</a></span></nav><main class="de-list">
+<h1>Syntax and semantics</h1>
+<p>Everything below is the language canon, confirmed by a live compiler and the
+in-browser machine: the web interpreter at the bottom of this page executes the
+canon right here.</p>
+
+<h2>§1. The <code>.deal</code> file — canonical AST</h2>
+<p>The file stores a <strong>machine-readable AST in JSON</strong> — the single
+source of truth of a component. There is no “program text”: the projection is a
+computed view, printed from the AST. Canon rules: deterministic serialization
+order (two serial hashes of the same meaning must match byte-for-byte), one
+utf-8 encoding, one spelling of every construct (no aliases).</p>
+<pre><code>{"файл": "цена_за_единицу",
+ "сделки": [
+  {"имя": "деление",
+   "входы": [{"имя": "а", "тип": "число"}, {"имя": "б", "тип": "число"}],
+   "выход": "число",
+   "отказы": ["деление_на_ноль"],
+   "тело":   [{"оп": "…", "…": "…"}],
+   "свидетель": [{"вход": {"а": 100000, "б": 4}, "выход": 25000.0},
+                 {"вход": {"а": 100000, "б": 0}, "отказ": "деление_на_ноль"}]},
+  {"имя": "цена_за_единицу", "…": "…"}
+ ]}</code></pre>
+<div class="de-primechanie"><p>The canonical field names are Russian — the canon
+fixes them, and the tables below give the English reading of every keyword and
+field. A <code>.deal</code> file always uses these canonical spellings.</p></div>
+
+<h2>§2. Types</h2>
+<p><code>number</code> (float), <code>string</code>, <code>list</code>,
+<code>dict</code>, <code>status</code> (boolean), <code>file</code> (a shelf
+address). No composite structures by design — complexity is assembled from deals.</p>
+
+<h2>§3. Contract and deal</h2>
+<p>A <strong>deal</strong> is the unit of a program: a contract header + body +
+witness. A contract without a body is an interface: it may be declared, not called
+(the compiler refuses).</p>
+<ul>
+<li><code>requires</code> — a precondition; a violation raises the canonical
+refusal <code>нарушен_договор</code> (contract violated), not a crash.</li>
+<li><code>ensures</code> — a postcondition, executed on <em>every</em> witness
+case after the body (the result is fed into the expression as <code>это</code>).</li>
+<li><code>refusals</code> — a closed list of canonical refusal names;
+a <code>стой</code> (stop) in the body must name one of them or a canonical one.</li>
+</ul>
+
+<h2>§4. Body operations</h2>
+<table>
+<thead><tr><th>Op</th><th>Example</th><th>Court</th></tr></thead>
+<tbody>
+<tr><td><code>assign</code></td><td><code>{"name": "price", "what": {…}}</code></td><td>the expression is judged; the name becomes declared</td></tr>
+<tr><td><code>return</code></td><td><code>{"what": {…}}</code></td><td>returns the deal’s value</td></tr>
+<tr><td><code>stop</code> (стой)</td><td><code>{"refusal": "name", "cause": "…"}</code></td><td>the refusal is named in the contract; it bubbles up the call stack to the witness expecting it</td></tr>
+<tr><td><code>append</code></td><td><code>{"name": "list", "what": {…}}</code></td><td>appends to a list; the first element creates it</td></tr>
+<tr><td><code>if / else</code></td><td><code>{"condition": {…}, "then": […], "else": […]}</code></td><td>both branches are statically judged</td></tr>
+<tr><td><code>for-until</code> (для-каждого-до)</td><td><code>{"var": "i", "until": {…}, "body": […]}</code></td><td>a loop only with a bound in the contract; unbounded loops are impossible</td></tr>
+<tr><td><code>shelf-write</code></td><td><code>{"address": {…}, "value": {…}}</code></td><td>state lives only on the shelf, written atomically</td></tr>
+</tbody>
+</table>
+<p>No pointers, no eval-like constructs, no free functions, no side effects beyond
+the shelf boundary.</p>
+
+<h2>§5. Expressions</h2>
+<table>
+<thead><tr><th>Op</th><th>Fields</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td><code>const</code></td><td><code>value</code></td><td>a literal</td></tr>
+<tr><td><code>field</code></td><td><code>name</code></td><td>declared in inputs / let / earlier assignment</td></tr>
+<tr><td><code>arith</code></td><td><code>left, op, right</code></td><td><code>+ - * / %</code>; division/modulo by zero — refusal <code>деление_на_ноль</code></td></tr>
+<tr><td><code>compare</code></td><td><code>left, op, right</code></td><td><code>== != &lt; &gt; &lt;= &gt;=</code>; incomparable types — refusal <code>типы_не_сошлись</code> (types did not agree)</td></tr>
+<tr><td><code>and / or / not</code></td><td><code>left, right / what</code></td><td>boolean, short-circuit</td></tr>
+<tr><td><code>call</code></td><td><code>deal, args</code></td><td>a primitive or a deal of the file; the argument count is part of the contract</td></tr>
+<tr><td><code>shelf-read</code></td><td><code>address</code></td><td>missing / unparsable file — refusal <code>полка_не_доступна</code> (shelf unavailable)</td></tr>
+</tbody>
+</table>
+
+<h2>§6. Primitives — the frozen VM set</h2>
+<p>The AI never writes a primitive: they live in the VM and grow only through a
+versioned decision. Note: <code>rounded</code> (округлено) uses
+<strong>round-half-up</strong> (the mathematical rule), not banker’s rounding —
+<code>rounded(2.5, 0) = 3</code>, <code>rounded(0.125, 2) = 0.13</code>.</p>
+<table>
+<thead><tr><th>Primitive</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>rounded(x, digits)</code></td><td>half-up; <code>rounded(0.125, 2) = 0.13</code></td></tr>
+<tr><td><code>hash(x)</code></td><td>sha256 of the string representation</td></tr>
+<tr><td><code>sum · length · max · min</code></td><td>over lists and strings</td></tr>
+<tr><td><code>join(list, separator)</code></td><td>strings from elements</td></tr>
+<tr><td><code>lower · log · time</code></td><td>strings, math, Unix time</td></tr>
+<tr><td><code>element(list, index)</code></td><td>out of bounds — the canonical refusal <code>за_краем</code>, not an IndexError</td></tr>
+<tr><td><code>type-of(x)</code></td><td>the type’s name as a value</td></tr>
+<tr><td><code>list · dict · keys · field-or · dict-set · set-index</code></td><td>building and walking data</td></tr>
+<tr><td><code>shelf-read-or(address, default)</code></td><td>read with a default: missing file — the default, not a refusal</td></tr>
+</tbody>
+</table>
+<p>A raw exception inside a primitive is translated into the canonical refusal
+<code>типы_не_сошлись</code> with the primitive’s name and a fix hint — a primitive
+never falls off a “Python stack”, it always answers in words.</p>
+
+<h2>§7. Witness — the proof of a deal</h2>
+<ul>
+<li>At least <strong>2 cases</strong> (deals with inputs — edges included); a deal
+with no inputs needs 1: the input space is empty, no edges exist.</li>
+<li>A case: <code>{"input": {…}, "output": …}</code> or
+<code>{"input": {…}, "refusal": "name"}</code>; a property case
+<code>{"property": {…}}</code> — for values that cannot be pinned to a number.</li>
+<li>Numbers compare with a <strong>1e-9</strong> tolerance (float comparison is not fragile).</li>
+<li>The <code>ensures</code> postcondition is checked on every case automatically —
+a double court: body and contract.</li>
+<li><strong>Hidden edges</strong>: for every numeric input the compiler substitutes
+0 and 1,000,000 — the deal must answer with a canonical refusal or a sensible
+number; an unpredictable crash paints the deal red. Bounds are fenced with
+<code>requires</code>:</li>
+</ul>
+<pre><code>{"требует": {"оп": "и",
+  "лево":  {"оп": "сравнение", "чем": "&gt;=", "лево": {"оп": "поле", "имя": "n"},
+            "право": {"оп": "константа", "значение": 0}},
+  "право": {"оп": "сравнение", "чем": "&lt;=", "лево": {"оп": "поле", "имя": "n"},
+            "право": {"оп": "константа", "значение": 100000}}}}</code></pre>
+<div class="de-primechanie"><p>A live lesson: the “factorial” deal without a fence
+honestly churned a million interpreter iterations on the hidden edge n=1,000,000 —
+a <code>requires</code> cut the edge canonically and compilation returned to a
+fraction of a second. Fencing edges is not decoration; it is part of the proof.</p></div>
+<div class="de-primechanie"><p><strong>Witness limits — stated honestly:</strong> a
+witness proves “agreed / disagreed” on the named and hidden cases — it proves the
+<strong>presence</strong> of an error, not its absence. Witness quality is part of
+the proof: weak cases judge weakly (the same AI submits the witnesses — a named
+boundary of the language, not a secret). Canon mitigations: hidden edges 0 and
+1,000,000, edge cases, property cases, “ensures” on every case.</p></div>
+
+<h2>§8.1. The v0.1.1 implementation — what is judged today, what is the next seam</h2>
+<p>An external audit (an independent AI, 2026-11-20) checked the description against
+the package code. The honest summary:</p>
+<table>
+<thead><tr><th>Claim</th><th>Reality in v0.1.1</th></tr></thead>
+<tbody>
+<tr><td>Stage 2 — completeness</td><td>judges <code>name/inputs/body/witness</code>; <code>output</code>/<code>refusals</code> are declared in the file, their enforcement is the next seam</td></tr>
+<tr><td>Stage 3 — feasibility</td><td>static: calls exist, fields declared before use, <code>stop</code> names a declared refusal; no static type check — types are caught by witnesses (stage 4)</td></tr>
+<tr><td>Stage 1 — form</td><td>an unknown operation falls at stage 3/4 with a name; a dedicated form check is the next seam</td></tr>
+<tr><td>“Refusals are always verbal”</td><td>the compiler refusal prints as JSON: <code>{stage, culprit, cause, what_to_fix}</code>; no tracebacks</td></tr>
+<tr><td>Shelf boundary</td><td>an address cannot leave the shelf folder (compared against <code>POLKA + os.sep</code>); the escape into a neighbour folder is closed (verified by a <code>../polka_*</code> probe)</td></tr>
+<tr><td>Eight green components</td><td>8/8 in the package, shelf fixtures included; projection bijectivity confirmed by the external audit independently</td></tr>
+</tbody>
+</table>
+
+<h2>§8.2. The second audit round — what v0.1.2 fixes</h2>
+<p>The same external AI went deeper: money semantics, types, sandbox, codegen,
+determinism. Every point is closed in v0.1.2 and verified by a probe on the repro:</p>
+<table>
+<thead><tr><th>Error</th><th>Repro</th><th>Fix in v0.1.2</th></tr></thead>
+<tbody>
+<tr><td>Mutable list literal leaks across calls</td><td>two cases [1,9] / [1,8] → [1,9,8]</td><td>list/dict literals are deep-copied at execution</td></tr>
+<tr><td>Rounding unsafe in float</td><td>rounded(1.005, 2) → 1.0</td><td>Decimal from the string representation, ROUND_HALF_UP: 1.005 → 1.01; 2.5 → 3; 0.125 → 0.13 — the half-up canon preserved</td></tr>
+<tr><td>Witness comparison loses precision</td><td>1e17+5 “equals” 1e17</td><td>integers compare exactly (the float cast removed), fractional — 1e-9 tolerance (a named canon)</td></tr>
+<tr><td>Input types not judged</td><td>a string under a declared number — green</td><td>input types judged on every case; mismatch — canonical refusal</td></tr>
+<tr><td>Shelf write escape</td><td>../polka_evil/pwned.json created</td><td>closed in v0.1.1 (the POLKA + os.sep boundary covers writes too) — re-verified</td></tr>
+<tr><td>Codegen: name injection into exec (CWE-94)</td><td>variable i' — SyntaxError escaped</td><td>the loop variable must be a canon identifier; a crooked one — canonical refusal</td></tr>
+<tr><td>No step limit</td><td>a loop to 10^12 hung the compiler</td><td>fuel: 10,000,000 steps — the canonical refusal «топливо» in ~5 s instead of forever; reset per case</td></tr>
+<tr><td>Refusals not written to the registry</td><td>reestr.jsonl unchanged after a refusal</td><td>a compiler refusal is written to the registry (tip: otkaz, stage, cause)</td></tr>
+<tr><td>NaN accepted in AST</td><td>NaN serialized as invalid JSON</td><td>NaN/Infinity forbidden at load and serialization (allow_nan=False)</td></tr>
+</tbody>
+</table>
+<p>An honestly named remainder: the 1e-9 tolerance for fractional values is canon
+(money: cents), 1e-10 noise inside it passes; static type checking (stage 3) is
+the next seam of the language, under construction. Benchmark methodology and the
+native backend are outside the package (pilot figures, <a href="benchmark.html">labelled</a>).</p>
+<h2>§8.3. Third audit round — v0.1.3</h2>
+<p>Deeper: composition, money, integrity, backend equivalence. All closed in
+v0.1.3, verified by probes on the repros:</p>
+<table>
+<thead><tr><th>Error</th><th>Repro</th><th>Fix in v0.1.3</th></tr></thead>
+<tbody>
+<tr><td>Diamond import falsely judged a cycle</td><td>A→{B,C}, B→D, C→D — “duplicate” refusal</td><td>cycles judged ALONG THE PATH (stack), same-HASH import deduplicated; an import brings its transitive environment (live find: calls inside the imported file fell with нет_договора)</td></tr>
+<tr><td>Raw decimal.InvalidOperation escaped</td><td>rounded(1e100, 2) — traceback</td><td>Decimal context with headroom + DecimalException in the primitive net — canonical refusal; 1e30 computes</td></tr>
+<tr><td>Fuel bypassed in codegen</td><td>a 1e9 loop hung codegen</td><td>_sf() in every generated loop turn — canonical refusal «топливо» in ~2 s</td></tr>
+<tr><td>int↔float compare hid precision loss</td><td>(1e16+1)/1 → float 1e16 “equals” int 1e16+1</td><td>mixed pairs compare exactly</td></tr>
+<tr><td>Chronicle without a hash chain</td><td>“cannot be shortened” — a convention only</td><td>every record carries pred + hesh_zapisi — shortening breaks the chain and is visible</td></tr>
+<tr><td>Fixed .tmp — writers race</td><td>two writes to one address</td><td>tmp is unique (pid+random), replace stays atomic</td></tr>
+<tr><td>Registry grows without rotation</td><td>a full AST on every green compilation</td><td>a hash repeat — a light record (tip: povtor, no AST)</td></tr>
+<tr><td>Typo тии_не_сошлись in the protocol</td><td>—</td><td>типы</td></tr>
+<tr><td>string×number allowed</td><td>"ab"*3 → "ababab"</td><td>arithmetic is strict: strings are joined by the join primitive</td></tr>
+<tr><td>Depth 300 hard-coded</td><td>factorial(&gt;300) uncomputable</td><td>vm.ГЛУБИНА_ПОТОЛОК = N — configurable</td></tr>
+</tbody>
+</table>
+<div class="de-primechanie"><p><strong>The differential backend probe</strong> (the
+audit’s suggestion — accepted): 300 random expressions on the interpreter and the
+bytecode — <strong>300/300 agreed</strong>, zero divergences. Honestly remaining:
+static type court (stage 3), the 1e-9 fractional tolerance (money canon), the
+native backend and benchmark methodology — outside the package.</p></div>
+
+<h2>§8. Refusals — always verbal</h2>
+<p>The canonical VM refusal names: <code>деление_на_ноль</code> (division by zero),
+<code>нарушен_договор</code> (contract violated), <code>полка_не_доступна</code>
+(shelf unavailable), <code>нет_договора</code> (no such deal), <code>нет_имени</code>
+(no such name), <code>нет_операции</code> (no such operation),
+<code>полка_наружу</code> (shelf escape), <code>типы_не_сошлись</code> (types did
+not agree), <code>за_краем</code> (out of bounds), <code>глубина</code> (depth),
+<code>топливо</code> (fuel — v0.1.2: the computation spent 10,000,000 body steps,
+instead of an endless loop). A refusal bubbles up the call stack to the witness expecting it — or to the top of
+the computation. There is no catch construct by design: a refusal is always named
+and always arrives.</p>
+<p>A compiler refusal has four fields:</p>
+<pre><code>{"stage": 3, "culprit": "call деление_не_то",
+ "cause": "the deal is not among the imports; деление is available (hash a1b2c3)",
+ "what_to_fix": "replace the call with деление or add the hash import"}</code></pre>
+
+<h2>§9. Sixteen transformations — the whole way an AI works</h2>
+<table>
+<thead><tr><th>#</th><th>Transformation</th><th>Compiler court</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>introduce-deal</code></td><td>≥1 witness case, edges</td></tr>
+<tr><td>2</td><td><code>introduce-contract</code> (auxiliary)</td><td>the contract is full, no refused calls</td></tr>
+<tr><td>3</td><td><code>replace-body</code></td><td>all witnesses executed, “ensures” on each</td></tr>
+<tr><td>4</td><td><code>add-witness-case</code></td><td>executed now; a missing edge is a claim</td></tr>
+<tr><td>5</td><td><code>remove-case</code></td><td>enough cases with edges remain</td></tr>
+<tr><td>6</td><td><code>narrow-requires</code></td><td>all callers re-checked</td></tr>
+<tr><td>7</td><td><code>widen-ensures</code></td><td>all witnesses re-driven</td></tr>
+<tr><td>8</td><td><code>add-refusal</code></td><td>callers’ bodies name the new refusal</td></tr>
+<tr><td>9</td><td><code>replace-call</code></td><td>the new contract by hash; types and refusals accounted</td></tr>
+<tr><td>10</td><td><code>rename-with-caller-carry</code></td><td>every caller carried over</td></tr>
+<tr><td>11</td><td><code>split-at-seam</code></td><td>two deals equivalent to the sum</td></tr>
+<tr><td>12</td><td><code>merge-deals</code></td><td>the merged one equals the sum</td></tr>
+<tr><td>13</td><td><code>introduce-type</code></td><td>applied only by narrowing/widening</td></tr>
+<tr><td>14</td><td><code>mark-quarantine</code></td><td>the unverifiable lives only in a sandbox</td></tr>
+<tr><td>15</td><td><code>lift-to-primitive</code></td><td>the body becomes a VM call</td></tr>
+<tr><td>16</td><td><code>double-component-with-variation</code></td><td>the new component is independent</td></tr>
+</tbody>
+</table>
+
+<h2>§10. Prohibitions of the language</h2>
+<ol>
+<li>Free text in a body — only the canon operations.</li>
+<li>Side effects beyond the shelf boundary (network, processes, screen).</li>
+<li>Unbounded loops — the bound is part of the contract.</li>
+<li>Loose dependencies by paths/names — only hash addresses of contracts.</li>
+<li>Mutable global state — only the shelf.</li>
+<li>Two spellings of one construct — the compiler enforces the canon.</li>
+<li>Secrets inside a component’s body.</li>
+</ol>
+
+<h2>§11. Web interpreter</h2>
+<p>The canon executes right in the browser — the same semantics as the Python VM:
+the same canonical refusals, the same rounding, the same call depth and witness court.</p>
+<div class="de-ploshadka" id="de-ploshadka">
+<div class="ryad">
+<label for="de-vybor-primera" style="color:#87929b">Example:</label>
+<select id="de-vybor-primera"></select>
+<button id="de-pusk" class="de-pusk">Run</button>
+<button id="de-sbros">Reset</button>
+</div>
+<textarea id="de-ast-tekst" spellcheck="false"></textarea>
+<div id="de-svod"></div>
+<p id="de-ploshadka-zamechanie" style="color:#87929b;font-size:13px"></p>
+</div>
+<script src="../deal.js"></script>
+<script src="../primery.js"></script>
+<script src="../play.js"></script>
+</main>
+<footer class="de-podval">DEAL — the language of contracts · © 2026 L-Team · <a href='https://lteam.ru'>lteam.ru</a> · <a href='https://github.com/aslambda-core/deal-lang'>GitHub</a> · <a href='https://gitflic.ru/project/as_lambda/deal-lang'>GitFlic</a></footer>
+</body>
+</html>

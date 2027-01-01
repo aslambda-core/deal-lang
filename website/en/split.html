@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How do you split 100 cents three ways? · DEAL</title>
+<meta name="description" content="Divide a total without losing a cent. DEAL calculates each whole share and the remainder, then checks that the numbers add up.">
+<link rel="canonical" href="https://deal-lang.lteam.ru/en/split.html">
+<link rel="alternate" hreflang="ru" href="https://deal-lang.lteam.ru/split.html">
+<link rel="alternate" hreflang="en" href="https://deal-lang.lteam.ru/en/split.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://deal-lang.lteam.ru/cn/split.html">
+<link rel="alternate" hreflang="x-default" href="https://deal-lang.lteam.ru/split.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DEAL">
+<meta property="og:title" content="How do you split 100 cents three ways? · DEAL">
+<meta property="og:description" content="Divide a total without losing a cent. DEAL calculates each whole share and the remainder, then checks that the numbers add up.">
+<meta property="og:url" content="https://deal-lang.lteam.ru/en/split.html">
+<link rel="stylesheet" href="../split.css">
+<script defer src="../deal.js"></script>
+<script defer src="../split.js"></script>
+</head>
+<body>
+<nav><a class="brand" href="index.html">DEAL</a><a href="index.html">Home</a>
+<div class="langs"><a href="../split.html" hreflang="ru">RU</a><a href="split.html" hreflang="en" aria-current="page">EN</a><a href="../cn/split.html" hreflang="zh-Hans">CN</a></div>
+</nav>
+<main>
+<header><div class="heading">Integer challenge</div><h1>How do you split 100 cents three ways?</h1>
+<p class="lead">Divide a total without losing a cent. DEAL calculates each whole share and the remainder, then checks that the numbers add up.</p></header>
+<noscript>Enable JavaScript to run this program.</noscript>
+<form id="inputs" autocomplete="off" novalidate>
+<label>Total in cents<input id="amount" inputmode="numeric" value="100" required aria-describedby="rule notice"></label>
+<label>People<input id="people" inputmode="numeric" value="3" required aria-describedby="rule notice"></label>
+<button type="submit" id="run" disabled>Split</button>
+</form>
+<p id="rule">Use integers up to 13 digits. The program runs in your browser. The link includes only the two numbers.</p>
+<section id="result" aria-live="polite" aria-atomic="true" data-state="ready">
+<p id="notice"></p>
+<div id="answer" hidden>
+<div class="pair">
+<div><small>Cents per person</small><output id="part" aria-label="Cents per person"></output></div>
+<div><small>Cents left over</small><output id="remainder" aria-label="Cents left over"></output></div>
+</div>
+<div id="bar" aria-hidden="true"></div>
+<p id="message"></p>
+<div class="line"><code id="equation"></code><small>DEAL tests · <strong id="checks"></strong></small></div>
+</div></section>
+<div class="actions">
+<button type="button" id="share" disabled>Copy link</button>
+<button type="button" id="reset">Reset</button>
+<span id="status" role="status"></span>
+</div>
+<input readonly hidden aria-label="Copy link" id="share-url">
+<details hidden id="details"><summary>Reproduce this calculation</summary>
+<p>Copy the JSON into split.deal or the DEAL playground. Two functions compute the share and the remainder. Each has three tests covering division by zero, fewer cents than people, and your own input. A separate calculation with BigInt integers supplies the expected answers.</p>
+<pre id="program" tabindex="0"></pre></details>
+<footer><a href="challenge.html">Rounding challenge →</a><a href="docs.html#de-ploshadka">Open playground →</a></footer>
+</main>
+<script type="application/json" id="messages">{"badAmount":"Enter a whole amount from 0 to 9,999,999,999,999 cents.","badPeople":"Enter a whole number of people from 1 to 9,999,999,999,999.","badLink":"Use two whole numbers in the link, such as #100/3.","split":"Distribute the leftover cents one at a time. The first {more} will each get {plus}¢ and the other {others} will each get {part}¢.","even":"Everyone gets the same amount. There is no remainder.","failure":"DEAL could not verify this calculation. Reload the page and check that the interpreter is available.","edit":"Select Split to check the new numbers.","copied":"Link copied","manual":"Copy the selected link."}</script>
+</body></html>
