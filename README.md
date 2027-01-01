@@ -1,75 +1,78 @@
 # DEAL — the language of contracts
 
-**A contract-first programming language designed for AI-authored code.**
-[Русский ниже](#deal--язык-договоров)
+**Can one extra test catch a rounding bug that five tests missed?**
+[Try the challenge](https://deal-lang.lteam.ru/en/challenge.html) ·
+[Задача на русском](https://deal-lang.lteam.ru/challenge.html) ·
+[Русский README](#deal--язык-договоров)
 
-AI systems fail not at writing code, but at the free-text channel to it:
-hallucinations live where an AI can write something "plausible" and it
-ends up somewhere real. DEAL removes the channel. An AI never edits text —
-it submits **verifiable transformations** over a canonical AST, and the
-compiler is the only thing that ever touches the code, judging every
-transaction mechanically.
+DEAL is an experimental programming language for people and tools that
+build programs from contracts. A **witness** is an input paired with an
+expected value or a named refusal. The compiler runs these examples when
+it checks a program.
 
-```text
- AI (head / hands / small models)
-      |  submits a TRANSFORMATION (atomic AST operation)
-      v
- DEAL COMPILER (8 stages)
-      |  completeness court -> feasibility court -> witness execution
-      |  -> serial hash -> chronicle -> registry
-      |  REFUSAL is always verbal (culprit + cause + what to fix)
-      v
- .deal COMPONENT = canonical AST (single source of truth)
-                      \--> PROJECTION (readable view, always printed from the AST)
+## Try the witness lab
+
+From the repository root, run the [lab](examples/witness_lab.py) with
+Python 3.11 or later. It uses the standard library and the compiler in
+this checkout. No package installation is needed.
+
+```sh
+python -B -I -X utf8 examples/witness_lab.py
 ```
 
-## Example in 60 seconds
+The [price component](komponenty/cena_za_ednicu.deal) divides a monthly
+cost by the number of people and rounds the result to two decimal places.
+The lab makes a copy in memory and changes the precision to one decimal
+place. Both versions pass the two division examples and the three price
+examples, including the expected refusals for division by zero.
 
-```text
-contract деление(a: int, b: int) -> int
-  requires  b != 0
-  ensures   rounded(a / b, 2)
-  refusal   деление_на_ноль
+Now split 100 between three people. Here is the sixth witness, in DEAL's
+JSON format. The input names mean *monthly cost* and *people*.
 
-deal цена_за_единицу(месячный: int, человек: int) -> int
-  body:
-    price = деление(месячный, человек)
-    return price
-  witness:
-    месячный=100000, человек=4  -> 25000.00
-    месячный=100000, человек=0  -> refusal деление_на_ноль
+```json
+{"вход": {"месячный": 100, "человек": 3}, "выход": 33.33}
 ```
 
-- A `.deal` file stores the **machine-readable AST (JSON)** — the single
-  source of truth. There is no "program text" to drift.
-- The human-readable **projection is printed** from the AST — it cannot
-  be written by hand, only rendered.
-- **Witnesses** (input -> output / refusal) are executed by the compiler
-  in a sandbox. Plausible-but-unverified code cannot pass.
-- Every refusal is verbal: `{stage, culprit, cause, what_to_fix}` —
-  the AI fixes itself without a human in the loop.
+```text
+Original witnesses: 2 decimals 5/5 | 1 decimal 5/5
+With 100 / 3: 2 decimals 6/6 | 1 decimal 5/6
+Expected 33.33 | got 33.33 and 33.3
+WITNESS LAB PASS
+```
 
-## Properties (each with a mechanism)
+**Why does the lab pass?** The sixth witness exposes exactly the intended
+difference. Passing every original example still left two possible
+rounding rules. A witness checks the behavior it describes. Other inputs
+can reveal other mistakes.
 
-1. **Decompilation always, losslessly** — "decompile" means "print the AST".
-2. **Canon** — one spelling, one encoding, one form of every construct.
-3. **Address = hash of the contract** — components recognise each other
-   by content, not paths; loose dependencies are impossible.
-4. **Chronicle built into the runtime** — every transformation is
-   recorded as before/after; history cannot be shortened.
-5. **Machine verdicts** — a witness verdict is computed, never read.
-6. **Refusals are always verbal** — no silent failures.
-7. **Export modes** — transparent `.deal` or native binary without the
-   AST, per component; the AST always stays in the vault.
+**Have another counterexample?** Share the smallest input you found,
+the expected value or refusal, the actual outcome and the version you ran.
+An especially useful example distinguishes two programs that agree on all
+existing witnesses.
 
-## Status
+## How a component works
 
-A live pilot has closed stages 0–3 (Python VM -> self-compilation,
-byte-for-byte) and is running stage 4: the x86-64 emitter is itself
-written in DEAL. On vector workloads DEAL matches Rust (both sides
-vectorized) and is 1350+ times faster than Python on the same task.
-Full documentation, an interactive Python/Rust/DEAL benchmark, a
-downloadable compiler and a browser interpreter: [deal-lang.lteam.ru](https://deal-lang.lteam.ru/).
+- A `.deal` file contains a canonical syntax tree in JSON. The
+  [projection tools](deal/proekciya.py) render and parse readable views.
+- [Transformations](deal/prevrashenie.py) edit the tree. Imports pin
+  dependencies by content hash. The full compiler records a build history.
+- The [compiler](deal/kompilyator.py) checks program structure, resolves
+  calls and runs witnesses in the [virtual machine](deal/vm.py). A
+  diagnostic identifies the stage, the cause and a suggested correction.
+- Explore the [standard library](std/), [numeric rules](KANON_CHISLA.md)
+  and [browser interpreter](deal.js).
+
+## Pilot status
+
+In **v0.10.1**, a long-running Python process that switches programs can
+reuse a memoized result from a previous program. For comparisons, set
+`DEAL_MEMO=0` **before starting Python** or start a fresh process for
+each version. The lab disables VM memoization and the compiler's stage 4
+cache. It leaves the component and build history unchanged.
+
+[Project website](https://deal-lang.lteam.ru/en/) ·
+[GitHub](https://github.com/aslambda-core/deal-lang) ·
+[GitFlic](https://gitflic.ru/project/1-sadykov-ru/deal-lang)
 
 ## License
 
@@ -79,24 +82,69 @@ downloadable compiler and a browser interpreter: [deal-lang.lteam.ru](https://de
 
 # DEAL — язык договоров
 
-**Язык с договорами прежде всего — спроектирован для кода, который пишет ИИ.**
+**Какой пример обнаружит ошибку округления, которую пропустили пять проверок?**
+[Решить задачу](https://deal-lang.lteam.ru/challenge.html) ·
+[Открыть пример на Python](examples/witness_lab.py)
 
-ИИ ненадёжен не в написании кода, а в свободном текстовом канале к нему:
-галлюцинация живёт там, где ИИ может написать «похоже на правду» и это
-куда-то попадёт. DEAL убирает канал. ИИ не редактирует текст — ИИ подаёт
-**верифицируемые превращения** над каноничным AST, а компилятор
-единственный касается кода и судит каждую сделку машинно.
+DEAL — экспериментальный язык для людей и инструментов, которые строят
+программы по договорам. **Свидетель** задаёт вход и ожидаемый результат
+или именованный отказ. Компилятор исполняет эти примеры при проверке
+программы.
 
-- Файл `.deal` хранит **машиночитаемый AST в JSON** — единственный источник.
-- Читаемая **проекция печатается** из AST — её нельзя написать руками.
-- **Свидетели** (вход → выход / отказ) исполняются компилятором в песочнице.
-- Каждый отказ — словами: `{стадия, виновник, причина, что_править}`.
+## Проверьте два варианта расчёта
 
-## Статус
+Запустите из корня репозитория под Python 3.11 или новее. Достаточно
+стандартной библиотеки и компилятора из этого репозитория.
 
-Живой пилот закрыл ступени 0–3 (питон-ВМ → самокомпиляция, байт-в-байт)
-и живёт на ступени 4: эмиссор x86-64 написан НА DEAL. На векторных
-задачах DEAL сопоставим с Rust (обе стороны векторные) и на ×1350+
-быстрее питона на той же задаче. Полная документация, интерактивный
-бенчмарк Python/Rust/DEAL, скачиваемый компилятор и веб-интерпретатор:
-[deal-lang.lteam.ru](https://deal-lang.lteam.ru/).
+```sh
+python -B -I -X utf8 examples/witness_lab.py
+```
+
+[Компонент цены](komponenty/cena_za_ednicu.deal) делит месячные расходы
+на число человек и округляет ответ до двух знаков после запятой.
+Лаборатория создаёт копию в памяти и меняет точность на один знак.
+Обе версии проходят два примера для деления и три для расчёта цены.
+В том числе обе правильно отказываются делить на ноль.
+
+Разделим 100 на троих. Добавим к расчёту цены ещё одного свидетеля.
+
+```json
+{"вход": {"месячный": 100, "человек": 3}, "выход": 33.33}
+```
+
+Исходная версия возвращает 33,33 и проходит **6 из 6** проверок.
+Изменённая возвращает 33,3 и проходит **5 из 6**. Строка
+`WITNESS LAB PASS` означает, что эксперимент воспроизвёл именно эту
+разницу. Другие входы могут выявить ошибки, которых нет в примерах.
+
+**Нашли другой контрпример?** Пришлите минимальный вход, ожидаемое
+значение или отказ, фактический результат и версию компилятора.
+Особенно полезен пример, на котором расходятся две программы,
+проходящие все имеющиеся проверки.
+
+## Устройство компонента
+
+- Файл `.deal` хранит каноническое дерево программы в JSON.
+  [Проекции](deal/proekciya.py) позволяют печатать и разбирать читаемый текст.
+- [Превращения](deal/prevrashenie.py) изменяют дерево. Ввоз фиксирует
+  зависимость по хешу содержимого. Полная сборка ведёт журнал изменений.
+- [Компилятор](deal/kompilyator.py) проверяет структуру и вызовы, затем
+  запускает свидетелей в [виртуальной машине](deal/vm.py). При отказе
+  он указывает стадию, причину и возможное исправление.
+- В репозитории есть [стандартная библиотека](std/),
+  [правила вычислений](KANON_CHISLA.md), [описание пакета](README.paketa.md)
+  и [браузерный интерпретатор](deal.js).
+
+## Ограничение пилота
+
+В **v0.10.1** при смене программ в одном долгоживущем процессе Python
+может повторно использоваться результат предыдущей программы. Перед
+сравнением версий задайте `DEAL_MEMO=0` в окружении **до запуска Python**
+или запускайте каждую версию в отдельном процессе. В лаборатории отключены
+мемоизация ВМ и кеш четвёртой стадии компилятора. Исходный компонент и
+журнал сборки остаются без изменений.
+
+[Сайт проекта](https://deal-lang.lteam.ru/) ·
+[GitHub](https://github.com/aslambda-core/deal-lang) ·
+[GitFlic](https://gitflic.ru/project/1-sadykov-ru/deal-lang) ·
+[Лицензия MIT](LICENSE)
