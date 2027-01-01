@@ -72,7 +72,7 @@ cache. It leaves the component and build history unchanged.
 
 [Project website](https://deal-lang.lteam.ru/en/) ·
 [GitHub](https://github.com/aslambda-core/deal-lang) ·
-[GitFlic](https://gitflic.ru/project/1-sadykov-ru/deal-lang)
+[GitFlic](https://gitflic.ru/project/as_lambda/deal-lang)
 
 ## License
 
@@ -146,5 +146,5 @@ python -B -I -X utf8 examples/witness_lab.py
 
 [Сайт проекта](https://deal-lang.lteam.ru/) ·
 [GitHub](https://github.com/aslambda-core/deal-lang) ·
-[GitFlic](https://gitflic.ru/project/1-sadykov-ru/deal-lang) ·
+[GitFlic](https://gitflic.ru/project/as_lambda/deal-lang) ·
 [Лицензия MIT](LICENSE)
